@@ -189,6 +189,11 @@ public sealed class MainForm : Form
         strip.Items.Add(new ToolStripSeparator());
         strip.Items.Add(new ToolStripButton("Cylinders", null, (_, _) => EditCylinders()));
         strip.Items.Add(new ToolStripButton("Timing chart", null, (_, _) => ShowChart()));
+        strip.Items.Add(new ToolStripSeparator());
+        var zoom = new ToolStripButton("Zoom 100%") { ToolTipText = "Back to normal size (Ctrl+0)" };
+        zoom.Click += (_, _) => _canvas.SetZoom(1);
+        _canvas.ZoomChanged += () => zoom.Text = $"Zoom {Math.Round(_canvas.UserZoom * 100)}%";
+        strip.Items.Add(zoom);
         return strip;
     }
 

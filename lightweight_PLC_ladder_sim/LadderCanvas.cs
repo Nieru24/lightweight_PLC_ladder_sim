@@ -38,6 +38,7 @@ public sealed class LadderCanvas : ScrollableControl
 
     public event Action? Edited;
     public event Action? ValuesChanged;
+    public event Action? ZoomChanged;
     /// <summary>Asks the form to edit the tag of a cell (rung, row, column).</summary>
     public event Action<Cell>? CellEditRequested;
 
@@ -72,6 +73,7 @@ public sealed class LadderCanvas : ScrollableControl
     {
         UserZoom = Math.Clamp(MathF.Round(zoom, 1), 0.5f, 2f);
         Relayout();
+        ZoomChanged?.Invoke();
     }
 
     protected override void OnMouseWheel(MouseEventArgs e)

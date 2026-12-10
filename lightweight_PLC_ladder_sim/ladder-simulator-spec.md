@@ -19,7 +19,7 @@ Not a goal: matching Siemens exactly, real hardware, networking, HMI.
 | Top toolbar | New, Open, Save, Run/Stop, Pause, Step (one scan), Reset, scan time (ms), speed (1x, 1/2, 1/4, 1/10) |
 | Why is this off? | Click a coil: the cells blocking its power are ringed in orange and named in the status bar |
 | Move rungs | Drag a rung by its title line; a blue line shows where it will land |
-| Zoom | Ctrl + mouse wheel, 50% to 200%; Ctrl+0 resets |
+| Zoom | Ctrl + mouse wheel, 50% to 200%; the toolbar button shows the level and resets it, as does Ctrl+0 |
 | Tag descriptions | Optional text per tag, edited in the tag table, shown on hover; saved as `description` |
 | Autosave | Unsaved changes are copied to `%LOCALAPPDATA%\LadderSim\autosave.ladder.json`; offered back after a crash, deleted on save or normal close |
 | Element bar (under the toolbar) | Icons to drag: NO contact, NC contact, coil, TON, CTU, branch, wire |
