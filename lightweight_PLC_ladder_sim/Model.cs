@@ -1,0 +1,135 @@
+namespace LadderSim;
+
+// Plain data. No UI code here, so the engine can be tested on its own.
+
+public enum ElType { None, NO, NC, Coil, TON, CTU, Wire }
+
+public enum TagType { Input, Memory, Output }
+
+public sealed class Cell
+{
+    public ElType Type { get; set; }
+    /// <summary>Tag name, or the instance name for a timer or counter.</summary>
+    public string Tag { get; set; } = "";
+    public int PtMs { get; set; }
+    public int Pv { get; set; }
+    /// <summary>Vertical link at the right edge of this cell, joining it to the row above.</summary>
+    public bool LinkUp { get; set; }
+
+    public bool IsEmpty => Type == ElType.None && !LinkUp;
+    public bool IsElement => Type is not (ElType.None or ElType.Wire);
+
+    public Cell Clone() => (Cell)MemberwiseClone();
+}
+
+public sealed class Rung
+{
+    public const int Rows = 8;
+    public const int Cols = 10;
+
+    public Cell[,] Grid { get; } = new Cell[Rows, Cols];
+    public string Comment { get; set; } = "";
+
+    public Rung()
+    {
+        for (int r = 0; r < Rows; r++)
+            for (int c = 0; c < Cols; c++)
+                Grid[r, c] = new Cell();
+    }
+
+    /// <summary>A new rung with a plain wire across the top row, ready for elements.</summary>
+    public static Rung Blank()
+    {
+        var rung = new Rung();
+        for (int c = 0; c < Cols; c++) rung.Grid[0, c].Type = ElType.Wire;
+        return rung;
+    }
+
+    /// <summary>Number of rows in use (at least 1).</summary>
+    public int UsedRows
+    {
+        get
+        {
+            int last = 0;
+            for (int r = 0; r < Rows; r++)
+                for (int c = 0; c < Cols; c++)
+                {
+                    if (!Grid[r, c].IsEmpty) last = Math.Max(last, r);
+                    if (Grid[r, c].Type == ElType.CTU && r + 1 < Rows) last = Math.Max(last, r + 1);
+                }
+            return last + 1;
+        }
+    }
+}
+
+public sealed class Tag
+{
+    public string Name { get; set; } = "";
+    public TagType Type { get; set; } = TagType.Memory;
+    public int Init { get; set; }
+    public bool Value { get; set; }
+    /// <summary>Name of an input that can never be on at the same time as this one, or empty.</summary>
+    public string Opposite { get; set; } = "";
+}
+
+public sealed class TimerState
+{
+    public string Name { get; set; } = "";
+    public int EtMs { get; set; }
+    public bool Q { get; set; }
+    public bool LastIn { get; set; }
+}
+
+public sealed class Counter
+{
+    public string Name { get; set; } = "";
+    public int Cv { get; set; }
+    public bool LastCu { get; set; }
+    public bool Q { get; set; }
+}
+
+public sealed class Project
+{
+    public List<Rung> Rungs { get; } = new();
+    public List<Tag> Tags { get; } = new();
+
+    public Tag? FindTag(string name) => Tags.Find(t => t.Name == name);
+
+    /// <summary>Sets a value. Turning a tag on turns its opposite off. Both may be off.</summary>
+    public void SetValue(Tag tag, bool value)
+    {
+        tag.Value = value;
+        if (value && FindTag(tag.Opposite) is { } other) other.Value = false;
+    }
+
+    /// <summary>Pairs two tags as opposites, or unpairs a tag when other is null.</summary>
+    public void SetOpposite(Tag tag, Tag? other)
+    {
+        Unpair(tag);
+        if (other is null || other == tag) return;
+        Unpair(other);
+        tag.Opposite = other.Name;
+        other.Opposite = tag.Name;
+        if (tag.Init != 0 && other.Init != 0) other.Init = 0;
+        if (tag.Value && other.Value) other.Value = false;
+
+        void Unpair(Tag t)
+        {
+            if (FindTag(t.Opposite) is { } partner) partner.Opposite = "";
+            t.Opposite = "";
+        }
+    }
+
+    /// <summary>Creates any tag used by a contact or coil that does not exist yet (as Memory).</summary>
+    public void EnsureTags()
+    {
+        foreach (var rung in Rungs)
+            foreach (var cell in rung.Grid)
+            {
+                if (cell.Type is not (ElType.NO or ElType.NC or ElType.Coil)) continue;
+                // Names with a dot (T1.Q, C1.Q) belong to timers and counters.
+                if (cell.Tag.Length == 0 || cell.Tag.Contains('.')) continue;
+                if (FindTag(cell.Tag) is null) Tags.Add(new Tag { Name = cell.Tag });
+            }
+    }
+}

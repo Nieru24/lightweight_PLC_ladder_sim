@@ -1,0 +1,79 @@
+using System.Drawing.Drawing2D;
+
+namespace LadderSim;
+
+/// <summary>Icon bar of ladder elements, like the one in TIA Portal. Drag an icon onto a rung.</summary>
+internal static class ElementBar
+{
+    private static readonly (Tool Tool, string Tip)[] Items =
+    {
+        (Tool.NO, "NO contact"), (Tool.NC, "NC contact"), (Tool.Coil, "Coil"),
+        (Tool.TON, "TON timer"), (Tool.CTU, "CTU counter"), (Tool.Branch, "Branch"), (Tool.Wire, "Wire"),
+    };
+
+    public static ToolStrip Create()
+    {
+        var strip = new ToolStrip { GripStyle = ToolStripGripStyle.Hidden };
+        float zoom = strip.DeviceDpi / 96f;
+        strip.ImageScalingSize = new Size((int)(32 * zoom), (int)(22 * zoom));
+        foreach (var (tool, tip) in Items)
+        {
+            var button = new ToolStripButton(tip, Icon(tool, zoom))
+            {
+                DisplayStyle = ToolStripItemDisplayStyle.Image,
+                ToolTipText = $"{tip} (drag onto a rung)",
+                Margin = new Padding(1),
+            };
+            button.MouseDown += (_, e) =>
+            {
+                if (e.Button == MouseButtons.Left) strip.DoDragDrop(tool, DragDropEffects.Copy);
+            };
+            strip.Items.Add(button);
+        }
+        return strip;
+    }
+
+    private static Bitmap Icon(Tool tool, float zoom)
+    {
+        var bitmap = new Bitmap((int)(32 * zoom), (int)(22 * zoom));
+        using var g = Graphics.FromImage(bitmap);
+        g.ScaleTransform(zoom, zoom);
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+        g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
+        using var pen = new Pen(Color.Black, 1.6f);
+        using var font = new Font("Segoe UI", 7.5f, FontStyle.Bold, GraphicsUnit.Point);
+
+        switch (tool)
+        {
+            case Tool.NO:
+            case Tool.NC:
+                g.DrawLine(pen, 2, 11, 12, 11);
+                g.DrawLine(pen, 20, 11, 30, 11);
+                g.DrawLine(pen, 12, 4, 12, 18);
+                g.DrawLine(pen, 20, 4, 20, 18);
+                if (tool == Tool.NC) g.DrawLine(pen, 9, 18, 23, 4);
+                break;
+            case Tool.Coil:
+                g.DrawLine(pen, 2, 11, 9, 11);
+                g.DrawLine(pen, 23, 11, 30, 11);
+                g.DrawArc(pen, 9, 4, 8, 14, 90, 180);
+                g.DrawArc(pen, 15, 4, 8, 14, 270, 180);
+                break;
+            case Tool.TON:
+            case Tool.CTU:
+                g.DrawRectangle(pen, 2, 3, 28, 16);
+                using (var centre = new StringFormat
+                       { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
+                    g.DrawString(tool.ToString(), font, Brushes.Black, new RectangleF(0, 3, 32, 17), centre);
+                break;
+            case Tool.Branch:
+                g.DrawLine(pen, 2, 6, 30, 6);
+                g.DrawLines(pen, new[] { new Point(8, 6), new Point(8, 17), new Point(24, 17), new Point(24, 6) });
+                break;
+            case Tool.Wire:
+                g.DrawLine(pen, 2, 11, 30, 11);
+                break;
+        }
+        return bitmap;
+    }
+}

@@ -1,0 +1,16 @@
+{
+  "tags": [
+    { "name": "PART_SENSOR", "type": "Input", "init": 0 },
+    { "name": "RESET_PB", "type": "Input", "init": 0 },
+    { "name": "BOX_FULL", "type": "Output", "init": 0 }
+  ],
+  "rungs": [
+    { "comment": "Count 5 parts, then light BOX_FULL",
+      "cells": [
+        { "r": 0, "c": 0, "type": "NO", "tag": "PART_SENSOR" },
+        { "r": 0, "c": 1, "type": "CTU", "tag": "C1", "pv": 5 },
+        { "r": 0, "c": 2, "type": "Coil", "tag": "BOX_FULL" },
+        { "r": 1, "c": 0, "type": "NO", "tag": "RESET_PB" }
+      ] }
+  ]
+}

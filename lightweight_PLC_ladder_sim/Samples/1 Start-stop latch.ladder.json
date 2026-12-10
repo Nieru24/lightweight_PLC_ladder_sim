@@ -1,0 +1,16 @@
+{
+  "tags": [
+    { "name": "START_PB", "type": "Input", "init": 0 },
+    { "name": "STOP_PB", "type": "Input", "init": 0 },
+    { "name": "MOTOR", "type": "Output", "init": 0 }
+  ],
+  "rungs": [
+    { "comment": "Start turns the motor on, Stop turns it off",
+      "cells": [
+        { "r": 0, "c": 0, "type": "NO", "tag": "START_PB" },
+        { "r": 0, "c": 1, "type": "NC", "tag": "STOP_PB" },
+        { "r": 0, "c": 2, "type": "Coil", "tag": "MOTOR" },
+        { "r": 1, "c": 0, "type": "NO", "tag": "MOTOR", "linkUp": true }
+      ] }
+  ]
+}

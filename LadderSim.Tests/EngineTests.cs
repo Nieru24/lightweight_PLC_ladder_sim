@@ -1,0 +1,196 @@
+using LadderSim;
+using Xunit;
+
+namespace LadderSim.Tests;
+
+public class EngineTests
+{
+    private static Cell No(string tag, bool linkUp = false) => new() { Type = ElType.NO, Tag = tag, LinkUp = linkUp };
+    private static Cell Nc(string tag) => new() { Type = ElType.NC, Tag = tag };
+    private static Cell Coil(string tag) => new() { Type = ElType.Coil, Tag = tag };
+
+    private static Rung Row(params Cell[] cells)
+    {
+        var rung = new Rung();
+        for (int c = 0; c < cells.Length; c++) rung.Grid[0, c] = cells[c];
+        return rung;
+    }
+
+    private static Engine Make(params Rung[] rungs)
+    {
+        var project = new Project();
+        project.Rungs.AddRange(rungs);
+        project.EnsureTags();
+        return new Engine(project);
+    }
+
+    private static void Set(Engine e, string tag, bool value) => e.Project.FindTag(tag)!.Value = value;
+
+    private static Rung LatchRung()
+    {
+        var rung = Row(No("START_PB"), Nc("STOP_PB"), Coil("START_LATCH"));
+        rung.Grid[1, 0] = No("START_LATCH", linkUp: true);
+        return rung;
+    }
+
+    [Fact]
+    public void Latch_StaysOnAfterPulse_AndStopClearsIt()
+    {
+        var e = Make(LatchRung());
+        e.Scan(50);
+        Assert.False(e.Read("START_LATCH"));
+
+        Set(e, "START_PB", true); e.Scan(50);
+        Set(e, "START_PB", false); e.Scan(50);
+        Assert.True(e.Read("START_LATCH"));
+
+        Set(e, "STOP_PB", true); e.Scan(50);
+        Assert.False(e.Read("START_LATCH"));
+    }
+
+    [Fact]
+    public void Ton_TurnsOnAfterPreset_AndResetsWhenInputDrops()
+    {
+        var e = Make(Row(No("IN"), new Cell { Type = ElType.TON, Tag = "T1", PtMs = 200 }, Coil("OUT")));
+        Set(e, "IN", true);
+        e.Scan(50); // IN rises, ET = 0
+        for (int i = 0; i < 3; i++) e.Scan(50);
+        Assert.False(e.Read("OUT"));
+        Assert.Equal(150, e.Timers["T1"].EtMs);
+
+        e.Scan(50);
+        Assert.True(e.Read("OUT"));
+        Assert.True(e.Read("T1.Q"));
+
+        Set(e, "IN", false); e.Scan(50);
+        Assert.Equal(0, e.Timers["T1"].EtMs);
+        Assert.False(e.Read("OUT"));
+    }
+
+    [Fact]
+    public void StepChain_OnlyOneStepOnAtATime()
+    {
+        static Rung Step(string prev, string go, string self, string next)
+        {
+            var rung = Row(No(prev), No(go), Nc(next), Coil(self));
+            rung.Grid[1, 0] = new Cell { Type = ElType.Wire };
+            rung.Grid[1, 0] = No(self);
+            rung.Grid[1, 1] = new Cell { Type = ElType.Wire, LinkUp = true };
+            return rung;
+        }
+        var e = Make(Step("S0", "A", "S1", "S2"), Step("S1", "B", "S2", "S3"), Step("S2", "C", "S3", "S4"));
+        Set(e, "S0", true);
+
+        Set(e, "A", true); e.Scan(50);
+        Set(e, "A", false); Set(e, "S0", false); e.Scan(50);
+        Assert.Equal((true, false, false), (e.Read("S1"), e.Read("S2"), e.Read("S3")));
+
+        Set(e, "B", true); e.Scan(50); e.Scan(50);
+        Set(e, "B", false); e.Scan(50);
+        Assert.Equal((false, true, false), (e.Read("S1"), e.Read("S2"), e.Read("S3")));
+
+        Set(e, "C", true); e.Scan(50); e.Scan(50);
+        Set(e, "C", false); e.Scan(50);
+        Assert.Equal((false, false, true), (e.Read("S1"), e.Read("S2"), e.Read("S3")));
+    }
+
+    [Fact]
+    public void DuplicateCoil_IsAnError()
+    {
+        var e = Make(Row(No("A"), Coil("Y")), Row(No("B"), Coil("Y")));
+        var messages = Engine.Validate(e.Project);
+        Assert.True(Engine.HasErrors(messages));
+        Assert.Contains(messages, m => m.Text.Contains("Duplicate coil: Y"));
+    }
+
+    private static Rung CounterRung()
+    {
+        var rung = Row(No("CU"), new Cell { Type = ElType.CTU, Tag = "C1", Pv = 3 }, Coil("DONE"));
+        rung.Grid[1, 0] = No("R");
+        return rung;
+    }
+
+    [Fact]
+    public void Counter_CountsRisingEdges_ResetsAndGoesPastPreset()
+    {
+        var e = Make(CounterRung());
+        void Pulse() { Set(e, "CU", true); e.Scan(50); e.Scan(50); Set(e, "CU", false); e.Scan(50); }
+
+        Pulse(); Pulse();
+        Assert.Equal(2, e.Counters["C1"].Cv); // holding CU counts once
+        Assert.False(e.Read("C1.Q"));
+        Pulse();
+        Assert.True(e.Read("C1.Q"));
+        Assert.True(e.Read("DONE"));
+        Pulse();
+        Assert.Equal(4, e.Counters["C1"].Cv);
+
+        Set(e, "R", true); e.Scan(50);
+        Assert.Equal(0, e.Counters["C1"].Cv);
+        Assert.False(e.Read("C1.Q"));
+    }
+
+    [Fact]
+    public void Validate_CleanCounter_HasNoMessages() =>
+        Assert.Empty(Engine.Validate(Make(CounterRung()).Project));
+
+    [Fact]
+    public void Validate_UnwiredReset_IsAWarning()
+    {
+        var rung = CounterRung();
+        rung.Grid[1, 0] = new Cell();
+        var messages = Engine.Validate(Make(rung).Project);
+        Assert.Contains(messages, m => m.Severity == Severity.Warning && m.Text.Contains("never be reset"));
+    }
+
+    [Fact]
+    public void Validate_MissingTagAndPreset_AreErrors()
+    {
+        var messages = Engine.Validate(Make(Row(No(""), new Cell { Type = ElType.TON, Tag = "T1" })).Project);
+        Assert.Equal(2, messages.Count(m => m.Severity == Severity.Error));
+    }
+
+    [Fact]
+    public void Reset_RestoresInitialValuesAndClearsCounters()
+    {
+        var e = Make(CounterRung());
+        e.Project.FindTag("R")!.Init = 0;
+        Set(e, "CU", true); e.Scan(50);
+        e.Reset();
+        Assert.False(e.Read("CU"));
+        Assert.Empty(e.Counters);
+    }
+
+    [Fact]
+    public void Opposites_AreNeverBothOn_AndSurviveSaving()
+    {
+        var project = Make(Row(No("EXT"), No("RET"), Coil("Y"))).Project;
+        project.SetOpposite(project.FindTag("EXT")!, project.FindTag("RET")!);
+        var loaded = ProjectIO.FromJson(ProjectIO.ToJson(project));
+        var ext = loaded.FindTag("EXT")!;
+        var ret = loaded.FindTag("RET")!;
+
+        loaded.SetValue(ext, true);
+        loaded.SetValue(ret, true);
+        Assert.Equal((false, true), (ext.Value, ret.Value));
+        loaded.SetValue(ret, false); // mid-travel: both off
+        Assert.Equal((false, false), (ext.Value, ret.Value));
+    }
+
+    [Fact]
+    public void Json_RoundTrips()
+    {
+        var project = Make(LatchRung(), CounterRung()).Project;
+        string json = ProjectIO.ToJson(project);
+        Assert.Equal(json, ProjectIO.ToJson(ProjectIO.FromJson(json)));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("not json")]
+    [InlineData("{}")]
+    [InlineData("{\"rungs\":[null]}")]
+    [InlineData("{\"rungs\":[{\"cells\":[{\"r\":99,\"c\":0,\"type\":\"NO\"}]}]}")]
+    public void Json_BadInput_ThrowsInvalidData(string json) =>
+        Assert.Throws<InvalidDataException>(() => ProjectIO.FromJson(json));
+}

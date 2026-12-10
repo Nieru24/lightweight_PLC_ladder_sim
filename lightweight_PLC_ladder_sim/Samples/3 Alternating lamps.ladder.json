@@ -1,0 +1,31 @@
+{
+  "tags": [
+    { "name": "ENABLE", "type": "Input", "init": 0 },
+    { "name": "LAMP_A", "type": "Output", "init": 0 },
+    { "name": "LAMP_B", "type": "Output", "init": 0 }
+  ],
+  "rungs": [
+    { "comment": "First half of the cycle",
+      "cells": [
+        { "r": 0, "c": 0, "type": "NO", "tag": "ENABLE" },
+        { "r": 0, "c": 1, "type": "NC", "tag": "T2.Q" },
+        { "r": 0, "c": 2, "type": "TON", "tag": "T1", "pt": 1000 }
+      ] },
+    { "comment": "Second half, then restart",
+      "cells": [
+        { "r": 0, "c": 0, "type": "NO", "tag": "T1.Q" },
+        { "r": 0, "c": 1, "type": "TON", "tag": "T2", "pt": 1000 }
+      ] },
+    { "comment": "Lamp A",
+      "cells": [
+        { "r": 0, "c": 0, "type": "NO", "tag": "ENABLE" },
+        { "r": 0, "c": 1, "type": "NC", "tag": "T1.Q" },
+        { "r": 0, "c": 2, "type": "Coil", "tag": "LAMP_A" }
+      ] },
+    { "comment": "Lamp B",
+      "cells": [
+        { "r": 0, "c": 0, "type": "NO", "tag": "T1.Q" },
+        { "r": 0, "c": 1, "type": "Coil", "tag": "LAMP_B" }
+      ] }
+  ]
+}

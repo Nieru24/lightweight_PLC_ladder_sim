@@ -1,0 +1,52 @@
+{
+  "tags": [
+    { "name": "START_PB", "type": "Input", "init": 0 },
+    { "name": "A_EXTENDED", "type": "Input", "init": 0, "opposite": "A_RETRACTED" },
+    { "name": "B_EXTENDED", "type": "Input", "init": 0 },
+    { "name": "A_RETRACTED", "type": "Input", "init": 1, "opposite": "A_EXTENDED" },
+    { "name": "S1", "type": "Memory", "init": 0 },
+    { "name": "S2", "type": "Memory", "init": 0 },
+    { "name": "S3", "type": "Memory", "init": 0 },
+    { "name": "CYL_A", "type": "Output", "init": 0 },
+    { "name": "CYL_B", "type": "Output", "init": 0 }
+  ],
+  "rungs": [
+    { "comment": "Step 1: extend A",
+      "cells": [
+        { "r": 0, "c": 0, "type": "NO", "tag": "START_PB" },
+        { "r": 0, "c": 1, "type": "NC", "tag": "S2" },
+        { "r": 0, "c": 2, "type": "NC", "tag": "S3" },
+        { "r": 0, "c": 3, "type": "Coil", "tag": "S1" },
+        { "r": 1, "c": 0, "type": "NO", "tag": "S1", "linkUp": true }
+      ] },
+    { "comment": "Step 2: A is out, extend B",
+      "cells": [
+        { "r": 0, "c": 0, "type": "NO", "tag": "S1" },
+        { "r": 0, "c": 1, "type": "NO", "tag": "A_EXTENDED" },
+        { "r": 0, "c": 2, "type": "NC", "tag": "S3" },
+        { "r": 0, "c": 3, "type": "Coil", "tag": "S2" },
+        { "r": 1, "c": 0, "type": "NO", "tag": "S2" },
+        { "r": 1, "c": 1, "type": "Wire", "linkUp": true }
+      ] },
+    { "comment": "Step 3: B is out, retract both until A is back",
+      "cells": [
+        { "r": 0, "c": 0, "type": "NO", "tag": "S2" },
+        { "r": 0, "c": 1, "type": "NO", "tag": "B_EXTENDED" },
+        { "r": 0, "c": 2, "type": "NC", "tag": "A_RETRACTED" },
+        { "r": 0, "c": 3, "type": "Coil", "tag": "S3" },
+        { "r": 1, "c": 0, "type": "NO", "tag": "S3" },
+        { "r": 1, "c": 1, "type": "Wire", "linkUp": true }
+      ] },
+    { "comment": "Cylinder A",
+      "cells": [
+        { "r": 0, "c": 0, "type": "NO", "tag": "S1" },
+        { "r": 0, "c": 1, "type": "Coil", "tag": "CYL_A" },
+        { "r": 1, "c": 0, "type": "NO", "tag": "S2", "linkUp": true }
+      ] },
+    { "comment": "Cylinder B",
+      "cells": [
+        { "r": 0, "c": 0, "type": "NO", "tag": "S2" },
+        { "r": 0, "c": 1, "type": "Coil", "tag": "CYL_B" }
+      ] }
+  ]
+}

@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="lightweight_PLC_ladder_sim/lightweight_PLC_ladder_sim.csproj" />
+  <Project Path="LadderSim.Tests/LadderSim.Tests.csproj" />
+</Solution>

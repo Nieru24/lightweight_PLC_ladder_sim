@@ -1,0 +1,44 @@
+Ladder Sim v0.1
+Practice tool. Final check on the real station.
+
+STARTING
+  This build needs the free .NET 10 Desktop Runtime (x64) from Microsoft:
+  https://dotnet.microsoft.com/download/dotnet/10.0
+  Install it once.
+
+  1. Unzip the whole folder.
+  2. Double-click LadderSim.exe.
+  If Windows says "Windows protected your PC", click More info, then Run anyway.
+  (The app is not signed.)
+
+TRY A SAMPLE
+  1. File > Open sample, then pick one.
+  2. Press Run.
+  3. Click an input in the tag table (Value column), or click its contact.
+     Powered wires turn green.
+  Every input is a toggle: click once for on, click again for off.
+  The lamp display (top right) shows inputs, memory and outputs. Click an input
+  there to switch it.
+
+OPPOSITE SENSORS
+  For two sensors that can never both be on (cylinder extended / retracted),
+  pick one in the other's "Opposite of" column. Turning one on turns the other off.
+  Both can be off, like a cylinder that is still moving.
+
+DRAW YOUR OWN
+  - Drag an icon from the second top bar onto a rung. Green cells show where you can drop.
+  - Drop on the empty row below an element to make a parallel branch.
+  - Branch tool: adds or removes a vertical link on a lower row.
+  - Double-click an element to set its tag, timer time or counter preset.
+  - Drag to move. Ctrl+drag to copy.
+  - Delete key: first press leaves a wire, second press removes the wire.
+  - New tags are Memory. Change the Type to Input in the tag table so you can
+    click its contact while running.
+  - Editing is locked while running. Press Stop first.
+
+REPORTS
+  File > Export PNG saves a picture of all rungs.
+  File > Export text saves them as boolean lines.
+
+BUGS
+  Tell the person who sent you this app. Include the version (v0.1).
