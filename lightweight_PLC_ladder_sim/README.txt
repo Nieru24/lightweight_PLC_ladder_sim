@@ -14,6 +14,7 @@ STARTING
 TRY A SAMPLE
   1. File > Open sample, then pick one.
   2. Press Run. Pause freezes it; Step runs one scan at a time.
+     Speed 1/2, 1/4 or 1/10 plays everything in slow motion.
   3. Click an input in the tag table (Value column), or click its contact.
      Powered wires turn green.
   Every input is a toggle: click once for on, click again for off.

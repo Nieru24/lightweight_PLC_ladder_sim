@@ -25,6 +25,7 @@ public sealed class MainForm : Form
     private readonly ToolStripButton _pause = new("⏸ Pause") { Enabled = false };
     private readonly ToolStripButton _stepScan = new("⏭ Step") { ToolTipText = "Run one scan, then pause" };
     private readonly NumericUpDown _scanMs = new() { Minimum = 10, Maximum = 1000, Value = 50, Width = 60 };
+    private readonly ToolStripComboBox _speed = new() { DropDownStyle = ComboBoxStyle.DropDownList, AutoSize = false, Width = 60 };
     private readonly ToolStripStatusLabel _status = new();
     private readonly System.Windows.Forms.Timer _timer = new();
     private readonly Stopwatch _clock = new();
@@ -177,8 +178,13 @@ public sealed class MainForm : Form
         }));
         strip.Items.Add(new ToolStripSeparator());
         strip.Items.Add(new ToolStripLabel("Scan (ms)"));
-        _scanMs.ValueChanged += (_, _) => _timer.Interval = (int)_scanMs.Value;
+        _scanMs.ValueChanged += (_, _) => ApplyTimerInterval();
         strip.Items.Add(new ToolStripControlHost(_scanMs));
+        strip.Items.Add(new ToolStripLabel("Speed"));
+        _speed.Items.AddRange(new object[] { "1x", "1/2", "1/4", "1/10" });
+        _speed.SelectedIndex = 0;
+        _speed.SelectedIndexChanged += (_, _) => ApplyTimerInterval();
+        strip.Items.Add(_speed);
         strip.Items.Add(new ToolStripSeparator());
         strip.Items.Add(new ToolStripButton("Cylinders", null, (_, _) => EditCylinders()));
         strip.Items.Add(new ToolStripButton("Timing chart", null, (_, _) => ShowChart()));
@@ -571,7 +577,7 @@ public sealed class MainForm : Form
         _run.Text = "■ Stop";
         _pause.Enabled = true;
         _clock.Restart();
-        _timer.Interval = (int)_scanMs.Value;
+        ApplyTimerInterval();
         _timer.Start();
     }
 
@@ -585,9 +591,15 @@ public sealed class MainForm : Form
         _pause.Text = "⏸ Pause";
     }
 
+    /// <summary>How many times slower than real time: 1, 2, 4 or 10.</summary>
+    private int SlowFactor => _speed.SelectedIndex switch { 1 => 2, 2 => 4, 3 => 10, _ => 1 };
+
+    private void ApplyTimerInterval() => _timer.Interval = (int)_scanMs.Value * SlowFactor;
+
     private void Tick()
     {
-        int elapsed = (int)_clock.ElapsedMilliseconds;
+        // In slow motion, simulated time passes more slowly than real time.
+        int elapsed = (int)(_clock.ElapsedMilliseconds / SlowFactor);
         _clock.Restart();
         Advance(elapsed);
     }
