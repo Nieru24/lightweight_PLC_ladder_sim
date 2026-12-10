@@ -160,4 +160,16 @@ public class SampleAndWindowTests
         RungEditor.MoveRung(project, from, insertAt);
         Assert.Equal(expected, string.Concat(project.Rungs.Select(r => r.Comment)));
     }
+
+    [Fact]
+    public void Zoom_StaysWithinItsLimits()
+    {
+        using var canvas = new LadderCanvas();
+        canvas.SetZoom(5);
+        Assert.Equal(2f, canvas.UserZoom);
+        canvas.SetZoom(0.1f);
+        Assert.Equal(0.5f, canvas.UserZoom);
+        canvas.SetZoom(1);
+        Assert.Equal(1f, canvas.UserZoom);
+    }
 }

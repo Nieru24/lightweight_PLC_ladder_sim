@@ -19,6 +19,7 @@ Not a goal: matching Siemens exactly, real hardware, networking, HMI.
 | Top toolbar | New, Open, Save, Run/Stop, Pause, Step (one scan), Reset, scan time (ms), speed (1x, 1/2, 1/4, 1/10) |
 | Why is this off? | Click a coil: the cells blocking its power are ringed in orange and named in the status bar |
 | Move rungs | Drag a rung by its title line; a blue line shows where it will land |
+| Zoom | Ctrl + mouse wheel, 50% to 200%; Ctrl+0 resets |
 | Element bar (under the toolbar) | Icons to drag: NO contact, NC contact, coil, TON, CTU, branch, wire |
 | Centre | `LadderCanvas`: all rungs, scrollable. "Add rung" and "Delete rung" buttons below it |
 | Right | Lamp display (inputs, memory, outputs), tag table (name, type, initial value, value) and a watch list |

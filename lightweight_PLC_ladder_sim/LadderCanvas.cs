@@ -61,7 +61,27 @@ public sealed class LadderCanvas : ScrollableControl
 
     private const float Scale96 = 0.8f; // on-screen size of the ladder; PNG export stays full size
 
-    private float Zoom => DeviceDpi / 96f * Scale96;
+    private float Zoom => DeviceDpi / 96f * Scale96 * UserZoom;
+
+    /// <summary>The zoom chosen with Ctrl + mouse wheel: 1 is normal, from 0.5 to 2.</summary>
+    public float UserZoom { get; private set; } = 1;
+
+    public void SetZoom(float zoom)
+    {
+        UserZoom = Math.Clamp(MathF.Round(zoom, 1), 0.5f, 2f);
+        Relayout();
+    }
+
+    protected override void OnMouseWheel(MouseEventArgs e)
+    {
+        if ((ModifierKeys & Keys.Control) == 0)
+        {
+            base.OnMouseWheel(e); // plain wheel scrolls
+            return;
+        }
+        if (e is HandledMouseEventArgs handled) handled.Handled = true;
+        SetZoom(UserZoom + Math.Sign(e.Delta) * 0.1f);
+    }
 
     private static int RowsShown(Rung rung) => Math.Min(Rung.Rows, rung.UsedRows + 1);
 
@@ -403,6 +423,7 @@ public sealed class LadderCanvas : ScrollableControl
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
+        if (e.Control && e.KeyCode is Keys.D0 or Keys.NumPad0) SetZoom(1);
         if (e.KeyCode != Keys.Delete || Running || _selected is not { } s || _engine is null) return;
         if (RungEditor.Delete(_engine.Project.Rungs[s.Rung], s.Row, s.Col)) NotifyEdited();
     }

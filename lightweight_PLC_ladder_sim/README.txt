@@ -43,6 +43,7 @@ DRAW YOUR OWN
   - Double-click an element to set its tag, timer time or counter preset.
   - Drag to move. Ctrl+drag to copy.
   - Drag a rung by its "Network" title line to move it up or down.
+  - Ctrl + mouse wheel zooms the ladder. Ctrl+0 goes back to normal size.
   - Click a rung, Ctrl+C, then Ctrl+V pastes a copy below the selected rung.
   - Delete key: first press leaves a wire, second press removes the wire.
   - New tags are Memory. Change the Type to Input in the tag table so you can
