@@ -14,7 +14,8 @@ public sealed class MainForm : Form
     private readonly LadderCanvas _canvas = new() { Dock = DockStyle.Fill };
     private readonly DataGridView _tags = new() { Dock = DockStyle.Fill };
     private readonly IoPanel _io = new() { Dock = DockStyle.Top, Height = 190 };
-    private readonly ListBox _watch = new() { Dock = DockStyle.Bottom, Height = 80, IntegralHeight = false };
+    private readonly CylinderPanel _cylinders = new() { Dock = DockStyle.Top };
+    private readonly ListBox _watch =new() { Dock = DockStyle.Bottom, Height = 80, IntegralHeight = false };
     private readonly ListBox _messages = new()
     {
         Dock = DockStyle.Bottom, Height = 70, IntegralHeight = false, HorizontalScrollbar = true,
@@ -58,6 +59,7 @@ public sealed class MainForm : Form
 
         var right = new Panel { Dock = DockStyle.Right, Width = 380 };
         right.Controls.Add(_tags);
+        right.Controls.Add(_cylinders);
         right.Controls.Add(_io);
         right.Controls.Add(new Label { Text = "Timers and counters", Dock = DockStyle.Bottom, Height = 20 });
         right.Controls.Add(_watch);
@@ -128,6 +130,7 @@ public sealed class MainForm : Form
             Item("Redo", () => Step(_redo, _undo), Keys.Control | Keys.Y),
             new ToolStripSeparator(),
             Item("Rung comment...", EditComment),
+            Item("Cylinders...", EditCylinders),
         });
 
         var help = new ToolStripMenuItem("&Help");
@@ -152,6 +155,8 @@ public sealed class MainForm : Form
         strip.Items.Add(new ToolStripLabel("Scan (ms)"));
         _scanMs.ValueChanged += (_, _) => _timer.Interval = (int)_scanMs.Value;
         strip.Items.Add(new ToolStripControlHost(_scanMs));
+        strip.Items.Add(new ToolStripSeparator());
+        strip.Items.Add(new ToolStripButton("Cylinders", null, (_, _) => EditCylinders()));
         return strip;
     }
 
@@ -324,6 +329,16 @@ public sealed class MainForm : Form
         CommitEdit();
     }
 
+    private void EditCylinders()
+    {
+        if (_timer.Enabled)
+        {
+            ShowMessage("Stop the simulation before changing cylinders.");
+            return;
+        }
+        if (CylinderDialog.Edit(this, _engine.Project)) CommitEdit();
+    }
+
     // ----- Files -----
 
     private void Open()
@@ -452,6 +467,7 @@ public sealed class MainForm : Form
     private void RebuildTagTable()
     {
         _io.Project = _engine.Project;
+        _cylinders.Project = _engine.Project;
         _tags.Rows.Clear();
         foreach (var tag in _engine.Project.Tags)
         {
@@ -495,6 +511,7 @@ public sealed class MainForm : Form
         _status.Text = $"{(_timer.Enabled ? "Running" : "Stopped")}    Active steps: {string.Join(", ", steps)}";
         _canvas.Invalidate();
         _io.Invalidate();
+        _cylinders.Invalidate();
     }
 
     private void ShowMessages(List<Message> messages)

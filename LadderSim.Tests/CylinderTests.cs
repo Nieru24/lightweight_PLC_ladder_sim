@@ -1,0 +1,63 @@
+using LadderSim;
+using Xunit;
+
+namespace LadderSim.Tests;
+
+public class CylinderTests
+{
+    private static (Engine, Cylinder) Make(ValveType valve)
+    {
+        var project = new Project();
+        var cylinder = new Cylinder
+        {
+            Name = "A", Valve = valve, TravelMs = 100, ExtendOutput = "EXT", RetractOutput = "RET",
+            RetractedSensor = "IN", ExtendedSensor = "OUT",
+        };
+        project.Cylinders.Add(cylinder);
+        project.EnsureTags();
+        return (new Engine(project), cylinder);
+    }
+
+    private static void Set(Engine e, string tag, bool value) => e.Project.FindTag(tag)!.Value = value;
+
+    [Fact]
+    public void SingleSolenoid_ExtendsWhileOn_AndSpringsBack()
+    {
+        var (e, c) = Make(ValveType.SingleSolenoid);
+        Assert.True(e.Read("IN"));
+        Set(e, "EXT", true);
+        e.Scan(50);
+        Assert.Equal((false, false), (e.Read("IN"), e.Read("OUT"))); // mid-stroke
+        e.Scan(50);
+        Assert.True(e.Read("OUT"));
+        Set(e, "EXT", false);
+        e.Scan(100);
+        Assert.Equal(0.0, c.Position);
+        Assert.True(e.Read("IN"));
+    }
+
+    [Fact]
+    public void DoubleSolenoid_KeepsGoingAfterAPulse_AndHolds()
+    {
+        var (e, c) = Make(ValveType.DoubleSolenoid);
+        Set(e, "EXT", true); e.Scan(10);
+        Set(e, "EXT", false); e.Scan(200);
+        Assert.Equal(1.0, c.Position);
+        e.Scan(200);
+        Assert.True(e.Read("OUT"));
+        Set(e, "RET", true); e.Scan(200);
+        Assert.True(e.Read("IN"));
+    }
+
+    [Fact]
+    public void SensorsCannotBeClicked_AndCylindersAreSaved()
+    {
+        var (e, _) = Make(ValveType.DoubleSolenoid);
+        e.Project.SetValue(e.Project.FindTag("OUT")!, true);
+        Assert.False(e.Read("OUT"));
+        e.Project.Rungs.Add(Rung.Blank());
+        string json = ProjectIO.ToJson(e.Project);
+        Assert.Equal(json, ProjectIO.ToJson(ProjectIO.FromJson(json)));
+        Assert.Equal(1, ProjectIO.FromJson(json).Cylinders.Count);
+    }
+}

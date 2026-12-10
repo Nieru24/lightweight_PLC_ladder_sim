@@ -28,6 +28,7 @@ public sealed class Engine
         _timers.Clear();
         _counters.Clear();
         _power.Clear();
+        foreach (var cylinder in Project.Cylinders) cylinder.Reset(Project);
     }
 
     /// <summary>
@@ -52,6 +53,8 @@ public sealed class Engine
     {
         // Rungs run top to bottom, so later rungs see earlier changes.
         foreach (var rung in Project.Rungs) ScanRung(rung, elapsedMs);
+        // Cylinders move after the logic, and their sensors are read on the next scan.
+        foreach (var cylinder in Project.Cylinders) cylinder.Step(Project, elapsedMs);
     }
 
     private void ScanRung(Rung rung, int elapsedMs)
@@ -199,6 +202,21 @@ public sealed class Engine
                             break;
                     }
                 }
+        }
+
+        var sensors = new HashSet<string>();
+        foreach (var cylinder in project.Cylinders)
+        {
+            if (cylinder.ExtendOutput.Length == 0)
+                Error($"Cylinder {cylinder.Name} has no extend output.");
+            if (cylinder.HasTwoSolenoids && cylinder.RetractOutput.Length == 0)
+                Error($"Cylinder {cylinder.Name} has no retract output.");
+            foreach (string sensor in new[] { cylinder.RetractedSensor, cylinder.ExtendedSensor })
+            {
+                if (sensor.Length == 0) continue;
+                if (!sensors.Add(sensor)) Error($"Sensor {sensor} is used by more than one cylinder end.");
+                if (coils.ContainsKey(sensor)) Error($"{sensor} is a cylinder sensor, so a coil cannot write it.");
+            }
         }
 
         foreach (var (name, nets) in coils.Where(p => p.Value.Count > 1))

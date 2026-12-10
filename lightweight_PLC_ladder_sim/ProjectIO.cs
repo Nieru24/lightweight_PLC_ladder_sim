@@ -10,6 +10,18 @@ public static class ProjectIO
     {
         public List<TagDto>? Tags { get; set; }
         public List<RungDto>? Rungs { get; set; }
+        public List<CylinderDto>? Cylinders { get; set; }
+    }
+
+    private sealed class CylinderDto
+    {
+        public string? Name { get; set; }
+        public ValveType Valve { get; set; }
+        public string? ExtendOutput { get; set; }
+        public string? RetractOutput { get; set; }
+        public string? RetractedSensor { get; set; }
+        public string? ExtendedSensor { get; set; }
+        public int TravelMs { get; set; } = 1000;
     }
 
     private sealed class TagDto
@@ -53,6 +65,12 @@ public static class ProjectIO
     {
         var dto = new FileDto
         {
+            Cylinders = project.Cylinders.Count == 0 ? null : project.Cylinders.Select(c => new CylinderDto
+            {
+                Name = c.Name, Valve = c.Valve, TravelMs = c.TravelMs,
+                ExtendOutput = c.ExtendOutput, RetractOutput = c.RetractOutput,
+                RetractedSensor = c.RetractedSensor, ExtendedSensor = c.ExtendedSensor,
+            }).ToList(),
             Tags = project.Tags.Select(t => new TagDto
             {
                 Name = t.Name, Type = t.Type, Init = t.Init,
@@ -119,6 +137,17 @@ public static class ProjectIO
                 };
             }
             project.Rungs.Add(rung);
+        }
+        foreach (var c in dto.Cylinders ?? new())
+        {
+            if (c is null || !Enum.IsDefined(c.Valve))
+                throw new InvalidDataException("Not a valid ladder file: bad cylinder entry.");
+            project.Cylinders.Add(new Cylinder
+            {
+                Name = c.Name ?? "", Valve = c.Valve, TravelMs = c.TravelMs,
+                ExtendOutput = c.ExtendOutput ?? "", RetractOutput = c.RetractOutput ?? "",
+                RetractedSensor = c.RetractedSensor ?? "", ExtendedSensor = c.ExtendedSensor ?? "",
+            });
         }
         project.EnsureTags();
         return project;

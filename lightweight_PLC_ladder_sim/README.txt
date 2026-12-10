@@ -36,6 +36,13 @@ DRAW YOUR OWN
     click its contact while running.
   - Editing is locked while running. Press Stop first.
 
+CYLINDERS
+  Press Cylinders in the top bar, then Add cylinder. Choose the valve type and type
+  the tag names your ladder uses. While running, the cylinder moves by itself and
+  switches its two sensors.
+    Single solenoid: extends while its output is on, springs back when off.
+    Double solenoid: a pulse on one output moves it; it stays until the other pulses.
+
 REPORTS
   File > Export PNG saves a picture of all rungs.
   File > Export text saves them as boolean lines.

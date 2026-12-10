@@ -92,12 +92,18 @@ public sealed class Project
 {
     public List<Rung> Rungs { get; } = new();
     public List<Tag> Tags { get; } = new();
+    public List<Cylinder> Cylinders { get; } = new();
+
+    /// <summary>True if a cylinder switches this tag, so the user cannot.</summary>
+    public bool IsCylinderSensor(string name) =>
+        name.Length > 0 && Cylinders.Any(c => c.RetractedSensor == name || c.ExtendedSensor == name);
 
     public Tag? FindTag(string name) => Tags.Find(t => t.Name == name);
 
     /// <summary>Sets a value. Turning a tag on turns its opposite off. Both may be off.</summary>
     public void SetValue(Tag tag, bool value)
     {
+        if (IsCylinderSensor(tag.Name)) return;
         tag.Value = value;
         if (value && FindTag(tag.Opposite) is { } other) other.Value = false;
     }
@@ -131,5 +137,22 @@ public sealed class Project
                 if (cell.Tag.Length == 0 || cell.Tag.Contains('.')) continue;
                 if (FindTag(cell.Tag) is null) Tags.Add(new Tag { Name = cell.Tag });
             }
+
+        foreach (var cylinder in Cylinders)
+        {
+            Need(cylinder.ExtendOutput, TagType.Output);
+            if (cylinder.HasTwoSolenoids) Need(cylinder.RetractOutput, TagType.Output);
+            Need(cylinder.RetractedSensor, TagType.Input);
+            Need(cylinder.ExtendedSensor, TagType.Input);
+        }
+
+        // A cylinder tag is an input or output, even if a contact created it as Memory first.
+        void Need(string name, TagType type)
+        {
+            if (name.Length == 0) return;
+            var tag = FindTag(name);
+            if (tag is null) Tags.Add(new Tag { Name = name, Type = type });
+            else if (tag.Type == TagType.Memory) tag.Type = type;
+        }
     }
 }
