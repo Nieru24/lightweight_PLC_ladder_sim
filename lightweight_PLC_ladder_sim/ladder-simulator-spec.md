@@ -110,6 +110,7 @@ Run every 50 ms (configurable):
 - **Auto cylinder.** A cylinder has a valve type (single solenoid with spring return, double solenoid, or 5/3 centre closed), output tags, two sensor tags (retracted, extended) and a travel time. The sensors move by themselves. Saved in JSON under `"cylinders"`.
 - **Step highlight.** Show which memory bit (S1, S2, …) is currently on in a status strip.
 - **Initial values.** The tag table has an "initial value" column applied on Reset.
+- **Timing chart.** A window graphing inputs and outputs over the last 30 seconds, with Export PNG.
 - **Export to text.** Dump the rungs as boolean lines (`S2 = ((S1 & T1.Q) | S2) & !S3`) for use in documentation.
 
 ## 10. Save format (JSON)

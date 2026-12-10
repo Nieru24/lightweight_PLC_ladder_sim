@@ -57,6 +57,8 @@ CYLINDERS
 REPORTS
   File > Export PNG saves a picture of all rungs.
   File > Export text saves them as boolean lines.
+  Timing chart (top bar) graphs inputs and outputs over the last 30 seconds while
+  running, and has its own Export PNG.
 
 BUGS
   Tell the person who sent you this app. Include the version (v0.1).

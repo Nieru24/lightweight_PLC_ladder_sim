@@ -35,6 +35,8 @@ public sealed class MainForm : Form
     private string _savedSnapshot = "";
     private string? _path;
     private Rung? _copiedRung;
+    private readonly TimingRecorder _recorder = new();
+    private ChartForm? _chart;
 
     public MainForm()
     {
@@ -161,13 +163,19 @@ public sealed class MainForm : Form
         strip.Items.Add(new ToolStripSeparator());
         _run.Click += (_, _) => { if (_timer.Enabled) Stop(); else Run(); };
         strip.Items.Add(_run);
-        strip.Items.Add(new ToolStripButton("Reset", null, (_, _) => { _engine.Reset(); RefreshValues(); }));
+        strip.Items.Add(new ToolStripButton("Reset", null, (_, _) =>
+        {
+            _engine.Reset();
+            ClearChart();
+            RefreshValues();
+        }));
         strip.Items.Add(new ToolStripSeparator());
         strip.Items.Add(new ToolStripLabel("Scan (ms)"));
         _scanMs.ValueChanged += (_, _) => _timer.Interval = (int)_scanMs.Value;
         strip.Items.Add(new ToolStripControlHost(_scanMs));
         strip.Items.Add(new ToolStripSeparator());
         strip.Items.Add(new ToolStripButton("Cylinders", null, (_, _) => EditCylinders()));
+        strip.Items.Add(new ToolStripButton("Timing chart", null, (_, _) => ShowChart()));
         return strip;
     }
 
@@ -254,6 +262,7 @@ public sealed class MainForm : Form
         Stop();
         _engine = new Engine(project);
         _canvas.Engine = _engine;
+        ClearChart();
         RebuildTagTable();
         ShowMessages(Engine.Validate(project));
         RefreshValues();
@@ -271,6 +280,7 @@ public sealed class MainForm : Form
     {
         _engine.Project.EnsureTags();
         _engine.Reset();
+        ClearChart();
         RecordSnapshot();
         _canvas.Relayout();
         RebuildTagTable();
@@ -517,7 +527,27 @@ public sealed class MainForm : Form
         int elapsed = (int)_clock.ElapsedMilliseconds;
         _clock.Restart();
         _engine.Scan(elapsed);
+        _recorder.Record(_engine.Project, elapsed);
+        _chart?.RefreshChart();
         RefreshValues();
+    }
+
+    private void ClearChart()
+    {
+        _recorder.Clear();
+        _chart?.RefreshChart();
+    }
+
+    private void ShowChart()
+    {
+        if (_chart is null)
+        {
+            _chart = new ChartForm(_recorder) { Font = Font };
+            _chart.FormClosed += (_, _) => _chart = null;
+            _chart.Show(this);
+        }
+        _chart.RefreshChart();
+        _chart.Activate();
     }
 
     // ----- Side panels -----
