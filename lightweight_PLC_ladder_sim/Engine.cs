@@ -10,6 +10,7 @@ public sealed class Engine
     private readonly Dictionary<string, TimerState> _timers = new();
     private readonly Dictionary<string, Counter> _counters = new();
     private readonly Dictionary<Rung, bool[,]> _power = new();
+    private readonly Dictionary<Cell, bool> _lastBit = new(); // for edge contacts
 
     public Project Project { get; }
     public IReadOnlyDictionary<string, TimerState> Timers => _timers;
@@ -28,6 +29,7 @@ public sealed class Engine
         _timers.Clear();
         _counters.Clear();
         _power.Clear();
+        _lastBit.Clear();
         foreach (var cylinder in Project.Cylinders) cylinder.Reset(Project);
     }
 
@@ -82,6 +84,13 @@ public sealed class Engine
                         break;
                     case ElType.NC:
                         output = input && !Read(cell.Tag);
+                        break;
+                    case ElType.RisingEdge:
+                    case ElType.FallingEdge:
+                        bool now = Read(cell.Tag);
+                        bool before = _lastBit.GetValueOrDefault(cell);
+                        _lastBit[cell] = now; // remembered even when no power arrives
+                        output = input && now != before && now == (cell.Type == ElType.RisingEdge);
                         break;
                     case ElType.Coil:
                     case ElType.SetCoil:

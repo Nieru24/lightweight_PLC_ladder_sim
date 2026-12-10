@@ -4,7 +4,7 @@ using System.Drawing.Imaging;
 namespace LadderSim;
 
 /// <summary>Items in the element bar. Names other than Branch match <see cref="ElType"/>.</summary>
-public enum Tool { NO, NC, Coil, SetCoil, ResetCoil, TON, CTU, Branch, Wire }
+public enum Tool { NO, NC, RisingEdge, FallingEdge, Coil, SetCoil, ResetCoil, TON, CTU, Branch, Wire }
 
 /// <summary>Draws all rungs and handles selection and drag and drop.</summary>
 public sealed class LadderCanvas : ScrollableControl
@@ -196,6 +196,8 @@ public sealed class LadderCanvas : ScrollableControl
                         break;
                     case ElType.NO:
                     case ElType.NC:
+                    case ElType.RisingEdge:
+                    case ElType.FallingEdge:
                         DrawContact(g, cell, rect, mid, left, right);
                         break;
                     case ElType.Coil:
@@ -219,8 +221,12 @@ public sealed class LadderCanvas : ScrollableControl
         int a = rect.X + CellW / 2 - 8, b = rect.X + CellW / 2 + 8;
         g.DrawLine(left, rect.Left, mid, a, mid);
         g.DrawLine(right, b, mid, rect.Right, mid);
-        bool closed = _engine!.Read(cell.Tag) == (cell.Type == ElType.NO);
+        bool edge = cell.Type is ElType.RisingEdge or ElType.FallingEdge;
+        // An edge contact is only closed for the single scan in which the bit changes.
+        bool closed = edge ? right.Color == On : _engine!.Read(cell.Tag) == (cell.Type == ElType.NO);
         using var bars = new Pen(closed ? On : Color.Black, 2);
+        if (edge)
+            g.DrawString(cell.Type == ElType.RisingEdge ? "P" : "N", _bold, Brushes.Black, a + 2, mid - 8);
         g.DrawLine(bars, a, mid - 11, a, mid + 11);
         g.DrawLine(bars, b, mid - 11, b, mid + 11);
         if (cell.Type == ElType.NC) g.DrawLine(bars, a - 3, mid + 10, b + 3, mid - 10);

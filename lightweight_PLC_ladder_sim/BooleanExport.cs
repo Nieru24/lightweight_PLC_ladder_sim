@@ -36,6 +36,12 @@ public static class BooleanExport
                         case ElType.NC:
                             node[r, c + 1] = And(input, "!" + cell.Tag);
                             break;
+                        case ElType.RisingEdge:
+                            node[r, c + 1] = And(input, $"P({cell.Tag})");
+                            break;
+                        case ElType.FallingEdge:
+                            node[r, c + 1] = And(input, $"N({cell.Tag})");
+                            break;
                         case ElType.Coil:
                             output.AppendLine($"{cell.Tag} = {input?.Text ?? "0"}");
                             break;

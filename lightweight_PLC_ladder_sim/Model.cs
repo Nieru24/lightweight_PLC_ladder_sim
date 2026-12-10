@@ -2,11 +2,12 @@ namespace LadderSim;
 
 // Plain data. No UI code here, so the engine can be tested on its own.
 
-public enum ElType { None, NO, NC, Coil, TON, CTU, Wire, SetCoil, ResetCoil }
+public enum ElType { None, NO, NC, Coil, TON, CTU, Wire, SetCoil, ResetCoil, RisingEdge, FallingEdge }
 
 public static class ElTypes
 {
-    public static bool IsContact(this ElType t) => t is ElType.NO or ElType.NC;
+    public static bool IsContact(this ElType t) =>
+        t is ElType.NO or ElType.NC or ElType.RisingEdge or ElType.FallingEdge;
     public static bool IsCoil(this ElType t) => t is ElType.Coil or ElType.SetCoil or ElType.ResetCoil;
     public static bool IsTimer(this ElType t) => t is ElType.TON;
     public static bool IsCounter(this ElType t) => t is ElType.CTU;

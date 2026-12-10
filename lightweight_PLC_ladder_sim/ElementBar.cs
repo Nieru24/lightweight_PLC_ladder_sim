@@ -7,7 +7,9 @@ internal static class ElementBar
 {
     private static readonly (Tool Tool, string Tip)[] Items =
     {
-        (Tool.NO, "NO contact"), (Tool.NC, "NC contact"), (Tool.Coil, "Coil"),
+        (Tool.NO, "NO contact"), (Tool.NC, "NC contact"),
+        (Tool.RisingEdge, "Rising edge contact (P)"), (Tool.FallingEdge, "Falling edge contact (N)"),
+(Tool.Coil, "Coil"),
         (Tool.SetCoil, "Set coil"), (Tool.ResetCoil, "Reset coil"),
 (Tool.TON, "TON timer"), (Tool.CTU, "CTU counter"), (Tool.Branch, "Branch"), (Tool.Wire, "Wire"),
     };
@@ -48,11 +50,18 @@ internal static class ElementBar
         {
             case Tool.NO:
             case Tool.NC:
-                g.DrawLine(pen, 2, 11, 12, 11);
-                g.DrawLine(pen, 20, 11, 30, 11);
-                g.DrawLine(pen, 12, 4, 12, 18);
-                g.DrawLine(pen, 20, 4, 20, 18);
-                if (tool == Tool.NC) g.DrawLine(pen, 9, 18, 23, 4);
+            case Tool.RisingEdge:
+            case Tool.FallingEdge:
+                g.DrawLine(pen, 2, 11, 10, 11);
+                g.DrawLine(pen, 22, 11, 30, 11);
+                g.DrawLine(pen, 10, 3, 10, 19);
+                g.DrawLine(pen, 22, 3, 22, 19);
+                if (tool == Tool.NC) g.DrawLine(pen, 7, 19, 25, 3);
+                if (tool is Tool.RisingEdge or Tool.FallingEdge)
+                    using (var middle = new StringFormat
+                           { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
+                        g.DrawString(tool == Tool.RisingEdge ? "P" : "N", font, Brushes.Black,
+                            new RectangleF(0, 3, 32, 17), middle);
                 break;
             case Tool.Coil:
             case Tool.SetCoil:

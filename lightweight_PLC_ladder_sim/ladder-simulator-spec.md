@@ -29,6 +29,7 @@ Not a goal: matching Siemens exactly, real hardware, networking, HMI.
 |---|---|
 | NO contact `-| |-` | passes power if its bit is 1 |
 | NC contact `-|/|-` | passes power if its bit is 0 |
+| Edge contacts `-|P|-` `-|N|-` | pass power for one scan when the bit turns on (P) or off (N) |
 | Coil `-( )-` | writes the incoming power state to its bit every scan |
 | Set / Reset coil `-(S)-` `-(R)-` | while powered, switches its bit on / off; otherwise leaves it. One tag may have several. Mixing with a normal coil is an error |
 | TON timer | IN, PT (ms). Q = 1 after IN has been on for PT. ET counts up. Resets when IN goes off |

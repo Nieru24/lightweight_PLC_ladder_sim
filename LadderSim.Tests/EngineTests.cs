@@ -215,6 +215,20 @@ public class EngineTests
         Assert.False(project.Rename(project.FindTag("GO")!, "RUN") is null); // name taken
     }
 
+    [Theory]
+    [InlineData(ElType.RisingEdge, true)]
+    [InlineData(ElType.FallingEdge, false)]
+    public void EdgeContact_PassesPowerForOneScan(ElType type, bool triggerLevel)
+    {
+        var e = Make(Row(new Cell { Type = type, Tag = "A" }, Coil("Y")));
+        Set(e, "A", !triggerLevel); e.Scan(50); e.Scan(50);
+        Assert.False(e.Read("Y"));
+        Set(e, "A", triggerLevel); e.Scan(50);
+        Assert.True(e.Read("Y"));
+        e.Scan(50);
+        Assert.False(e.Read("Y"));
+    }
+
     [Fact]
     public void Json_RoundTrips()
     {

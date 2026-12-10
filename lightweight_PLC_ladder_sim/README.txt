@@ -29,6 +29,7 @@ DRAW YOUR OWN
   - Drag an icon from the second top bar onto a rung. Green cells show where you can drop.
   - Drop on the empty row below an element to make a parallel branch.
   - Branch tool: adds or removes a vertical link on a lower row.
+  - Edge contacts pass power for one scan: P when the bit turns on, N when it turns off.
   - Set coil (S) switches a bit on and leaves it on. Reset coil (R) switches it off.
   - Double-click an element to set its tag, timer time or counter preset.
   - Drag to move. Ctrl+drag to copy.
