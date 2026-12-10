@@ -103,8 +103,9 @@ public sealed class Engine
                         output = UpdateTimer(cell, input, elapsedMs);
                         break;
                     case ElType.CTU:
-                        bool reset = r + 1 < Rung.Rows && power[r + 1, c];
-                        output = UpdateCounter(cell, input, reset);
+                    case ElType.CTD:
+                        bool second = r + 1 < Rung.Rows && power[r + 1, c]; // R, or LD for a CTD
+                        output = UpdateCounter(cell, input, second);
                         break;
                 }
                 power[r, c + 1] = output;
@@ -188,16 +189,26 @@ public sealed class Engine
         return t.Q;
     }
 
-    private bool UpdateCounter(Cell cell, bool cu, bool reset)
+    private bool UpdateCounter(Cell cell, bool count, bool second)
     {
         if (!_counters.TryGetValue(cell.Tag, out var n))
             _counters[cell.Tag] = n = new Counter { Name = cell.Tag };
+        bool rising = count && !n.LastCu;
 
-        if (reset) n.Cv = 0;
-        else if (cu && !n.LastCu && n.Cv < int.MaxValue) n.Cv++;
+        if (cell.Type == ElType.CTU)
+        {
+            if (second) n.Cv = 0;                                  // R
+            else if (rising && n.Cv < int.MaxValue) n.Cv++;
+            n.Q = n.Cv >= cell.Pv;
+        }
+        else
+        {
+            if (second) n.Cv = cell.Pv;                            // LD
+            else if (rising && n.Cv > 0) n.Cv--;
+            n.Q = n.Cv <= 0;
+        }
 
-        n.LastCu = cu;
-        n.Q = n.Cv >= cell.Pv;
+        n.LastCu = count;
         return n.Q;
     }
 
@@ -245,16 +256,19 @@ public sealed class Engine
                             if (cell.PtMs <= 0) Error($"{where}: timer {cell.Tag} has no PT value.");
                             break;
                         case ElType.CTU:
+                        case ElType.CTD:
+                            string pin = cell.Type == ElType.CTU ? "R" : "LD";
+                            string never = cell.Type == ElType.CTU ? "reset" : "loaded";
                             if (!noName) Add(instances, cell.Tag, n);
                             if (cell.Pv < 1) Error($"{where}: counter {cell.Tag} needs a PV of 1 or more.");
                             if (r + 1 >= Rung.Rows)
-                                Error($"{where}: counter {cell.Tag} needs a free row below for its R input.");
+                                Error($"{where}: counter {cell.Tag} needs a free row below for its {pin} input.");
                             else if (rung.Grid[r + 1, c].Type != ElType.None)
                                 Error($"{where}: the cell below counter {cell.Tag} must be empty.");
                             else if (c == 0)
-                                Warn($"{where}: R of counter {cell.Tag} sits on the left rail, so it is always reset.");
+                                Warn($"{where}: {pin} of counter {cell.Tag} sits on the left rail, so it is always {never}.");
                             else if (!IsWired(rung, r + 1, c))
-                                Warn($"{where}: R of counter {cell.Tag} is not connected, so it can never be reset.");
+                                Warn($"{where}: {pin} of counter {cell.Tag} is not connected, so it can never be {never}.");
                             break;
                     }
                 }

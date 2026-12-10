@@ -58,9 +58,11 @@ public static class BooleanExport
                             node[r, c + 1] = new Expr(cell.Tag + ".Q", false);
                             break;
                         case ElType.CTU:
-                            var reset = r + 1 < Rung.Rows ? node[r + 1, c] : null;
-                            output.AppendLine(
-                                $"{cell.Tag}: CTU(CU = {input?.Text ?? "0"}, R = {reset?.Text ?? "0"}, PV = {cell.Pv})");
+                        case ElType.CTD:
+                            var second = r + 1 < Rung.Rows ? node[r + 1, c] : null;
+                            var (first, other) = cell.Type == ElType.CTU ? ("CU", "R") : ("CD", "LD");
+                            output.AppendLine($"{cell.Tag}: {cell.Type}({first} = {input?.Text ?? "0"}, " +
+                                $"{other} = {second?.Text ?? "0"}, PV = {cell.Pv})");
                             node[r, c + 1] = new Expr(cell.Tag + ".Q", false);
                             break;
                     }

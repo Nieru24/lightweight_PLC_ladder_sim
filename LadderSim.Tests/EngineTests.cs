@@ -260,6 +260,24 @@ public class EngineTests
     }
 
     [Fact]
+    public void Ctd_LoadsPresetAndCountsDownToZero()
+    {
+        var rung = Row(No("CD"), new Cell { Type = ElType.CTD, Tag = "C1", Pv = 2 }, Coil("DONE"));
+        rung.Grid[1, 0] = No("LD");
+        var e = Make(rung);
+        void Pulse() { Set(e, "CD", true); e.Scan(50); Set(e, "CD", false); e.Scan(50); }
+
+        Set(e, "LD", true); e.Scan(50); Set(e, "LD", false); e.Scan(50);
+        Assert.Equal(2, e.Counters["C1"].Cv);
+        Pulse();
+        Assert.False(e.Read("DONE"));
+        Pulse();
+        Assert.True(e.Read("DONE"));
+        Pulse();
+        Assert.Equal(0, e.Counters["C1"].Cv);
+    }
+
+    [Fact]
     public void Json_RoundTrips()
     {
         var project = Make(LatchRung(), CounterRung()).Project;

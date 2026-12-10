@@ -12,7 +12,8 @@ internal static class ElementBar
 (Tool.Coil, "Coil"),
         (Tool.SetCoil, "Set coil"), (Tool.ResetCoil, "Reset coil"),
 (Tool.TON, "TON on-delay timer"), (Tool.TOF, "TOF off-delay timer"), (Tool.TP, "TP pulse timer"),
-(Tool.CTU, "CTU counter"), (Tool.Branch, "Branch"), (Tool.Wire, "Wire"),
+(Tool.CTU, "CTU count-up counter"), (Tool.CTD, "CTD count-down counter"),
+(Tool.Branch, "Branch"), (Tool.Wire, "Wire"),
     };
 
     public static ToolStrip Create()
@@ -81,6 +82,7 @@ internal static class ElementBar
             case Tool.TOF:
             case Tool.TP:
             case Tool.CTU:
+            case Tool.CTD:
                 g.DrawRectangle(pen, 2, 3, 28, 16);
                 using (var centre = new StringFormat
                        { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })

@@ -32,6 +32,8 @@ DRAW YOUR OWN
   - Edge contacts pass power for one scan: P when the bit turns on, N when it turns off.
   - Timers: TON waits before turning on. TOF waits before turning off.
     TP gives one pulse of fixed length.
+  - Counters: CTU counts up (R resets). CTD counts down (LD loads the preset);
+    its output is on when the count reaches 0.
   - Set coil (S) switches a bit on and leaves it on. Reset coil (R) switches it off.
   - Double-click an element to set its tag, timer time or counter preset.
   - Drag to move. Ctrl+drag to copy.

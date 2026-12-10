@@ -4,7 +4,7 @@ using System.Drawing.Imaging;
 namespace LadderSim;
 
 /// <summary>Items in the element bar. Names other than Branch match <see cref="ElType"/>.</summary>
-public enum Tool { NO, NC, RisingEdge, FallingEdge, Coil, SetCoil, ResetCoil, TON, TOF, TP, CTU, Branch, Wire }
+public enum Tool { NO, NC, RisingEdge, FallingEdge, Coil, SetCoil, ResetCoil, TON, TOF, TP, CTU, CTD, Branch, Wire }
 
 /// <summary>Draws all rungs and handles selection and drag and drop.</summary>
 public sealed class LadderCanvas : ScrollableControl
@@ -209,6 +209,7 @@ public sealed class LadderCanvas : ScrollableControl
                     case ElType.TOF:
                     case ElType.TP:
                     case ElType.CTU:
+                    case ElType.CTD:
                         DrawBlock(g, cell, rect, mid, left, right, r + 1 < Rung.Rows && Powered(r + 1, c));
                         break;
                 }
@@ -262,10 +263,11 @@ public sealed class LadderCanvas : ScrollableControl
         {
             using var r = new Pen(reset ? On : Off, reset ? 3 : 2);
             g.DrawLine(r, rect.Left, mid + CellH, box.Left, mid + CellH);
-            g.DrawString("CU", _font, Brushes.Black, box.X + 2, mid - 8);
-            g.DrawString("R", _font, Brushes.Black, box.X + 2, mid + CellH - 8);
+            bool up = cell.Type == ElType.CTU;
+            g.DrawString(up ? "CU" : "CD", _font, Brushes.Black, box.X + 2, mid - 8);
+            g.DrawString(up ? "R" : "LD", _font, Brushes.Black, box.X + 2, mid + CellH - 8);
             int cv = _engine!.Counters.TryGetValue(cell.Tag, out var n) ? n.Cv : 0;
-            g.DrawString("CTU", _bold, Brushes.Black, new RectangleF(box.X, mid + 12, box.Width, 16), centre);
+            g.DrawString(cell.Type.ToString(), _bold, Brushes.Black, new RectangleF(box.X, mid + 12, box.Width, 16), centre);
             g.DrawString($"{cv} / {cell.Pv}", _font, Brushes.Black,
                 new RectangleF(box.X, mid + 28, box.Width, 16), centre);
         }
