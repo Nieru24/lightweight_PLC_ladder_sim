@@ -110,6 +110,31 @@ public sealed class Project
 
     public Tag? FindTag(string name) => Tags.Find(t => t.Name == name);
 
+    /// <summary>Renames a tag everywhere it is used. Returns why not, or null on success.</summary>
+    public string? Rename(Tag tag, string newName)
+    {
+        string old = tag.Name;
+        if (newName == old) return null;
+        if (string.IsNullOrWhiteSpace(newName)) return "A tag needs a name.";
+        if (newName.Contains('.')) return "A tag name cannot contain a dot (that is for timers and counters).";
+        if (FindTag(newName) is not null) return $"There is already a tag called {newName}.";
+
+        tag.Name = newName;
+        foreach (var rung in Rungs)
+            foreach (var cell in rung.Grid)
+                if ((cell.Type.IsContact() || cell.Type.IsCoil()) && cell.Tag == old) cell.Tag = newName;
+        foreach (var other in Tags)
+            if (other.Opposite == old) other.Opposite = newName;
+        foreach (var c in Cylinders)
+        {
+            if (c.ExtendOutput == old) c.ExtendOutput = newName;
+            if (c.RetractOutput == old) c.RetractOutput = newName;
+            if (c.RetractedSensor == old) c.RetractedSensor = newName;
+            if (c.ExtendedSensor == old) c.ExtendedSensor = newName;
+        }
+        return null;
+    }
+
     /// <summary>Sets a value. Turning a tag on turns its opposite off. Both may be off.</summary>
     public void SetValue(Tag tag, bool value)
     {

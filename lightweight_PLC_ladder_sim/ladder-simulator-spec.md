@@ -41,6 +41,7 @@ Optional later: CTD/CTUD counters, set/reset coils, edge contacts (P/N), compare
 - A tag has a **name**, **type** (Input, Memory, Output), **initial value** (0/1) and **value** (0/1).
 - Click an input in the tag table or on a contact to toggle it. Every input is a toggle.
 - Two inputs can be paired as **opposites** (for example cylinder extended and retracted). Turning one on turns the other off. Both may be off. Saved in JSON as `"opposite": "<tag name>"`.
+- A tag can be renamed (right-click in the tag table, or F2). Every contact, coil and cylinder using it updates.
 - Every contact or coil must have a tag. The tag is picked from a dropdown or typed, and unknown names are created automatically as Memory.
 - Each timer has an instance name (for example `T1`). It exposes `T1.Q` and `T1.ET`.
 - Each counter has an instance name (for example `C1`). It exposes `C1.Q` and `C1.CV` (the current count). The tag table shows `CV` as a number.

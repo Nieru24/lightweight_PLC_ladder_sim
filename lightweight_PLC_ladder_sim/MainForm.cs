@@ -131,6 +131,7 @@ public sealed class MainForm : Form
             new ToolStripSeparator(),
             Item("Rung comment...", EditComment),
             Item("Cylinders...", EditCylinders),
+            Item("Rename tag...", RenameTag, Keys.F2),
         });
 
         var help = new ToolStripMenuItem("&Help");
@@ -210,8 +211,16 @@ public sealed class MainForm : Form
                 BeginInvoke(RebuildTagTable);
             }
         };
+        var tagMenu = new ContextMenuStrip();
+        tagMenu.Items.Add("Rename...", null, (_, _) => RenameTag());
         _tags.CellMouseDown += (_, e) =>
         {
+            if (e.Button == MouseButtons.Right && e.RowIndex >= 0)
+            {
+                _tags.CurrentCell = _tags.Rows[e.RowIndex].Cells["name"];
+                tagMenu.Show(Cursor.Position);
+                return;
+            }
             if (e.Button != MouseButtons.Left || e.RowIndex < 0 || e.ColumnIndex < 0) return;
             if (_tags.Columns[e.ColumnIndex].Name != "value" || _tags.Rows[e.RowIndex].Tag is not Tag tag) return;
             _engine.Project.SetValue(tag, !tag.Value);
@@ -314,19 +323,37 @@ public sealed class MainForm : Form
             return;
         }
         var rung = _engine.Project.Rungs[selected];
+        if (Prompt($"Network {selected + 1} comment", rung.Comment) is not { } comment) return;
+        rung.Comment = comment;
+        CommitEdit();
+    }
+
+    /// <summary>Asks for one line of text. Returns null if cancelled.</summary>
+    private string? Prompt(string title, string initial)
+    {
         using var dialog = new Form
         {
-            Text = $"Network {selected + 1} comment", ClientSize = new Size(360, 80),
+            Text = title, ClientSize = new Size(360, 80),
             FormBorderStyle = FormBorderStyle.FixedDialog, StartPosition = FormStartPosition.CenterParent,
             MaximizeBox = false, MinimizeBox = false,
         };
-        var box = new TextBox { Left = 12, Top = 12, Width = 336, Text = rung.Comment };
+        var box = new TextBox { Left = 12, Top = 12, Width = 336, Text = initial };
         var ok = new Button { Text = "OK", Left = 273, Top = 45, DialogResult = DialogResult.OK };
         dialog.Controls.AddRange(new Control[] { box, ok });
         dialog.AcceptButton = ok;
-        if (dialog.ShowDialog(this) != DialogResult.OK) return;
-        rung.Comment = box.Text.Trim();
-        CommitEdit();
+        return dialog.ShowDialog(this) == DialogResult.OK ? box.Text.Trim() : null;
+    }
+
+    private void RenameTag()
+    {
+        if (_timer.Enabled || _tags.CurrentRow?.Tag is not Tag tag)
+        {
+            ShowMessage("Stop the simulation and click a tag in the table first.");
+            return;
+        }
+        if (Prompt($"Rename {tag.Name}", tag.Name) is not { } name || name == tag.Name) return;
+        if (_engine.Project.Rename(tag, name) is { } problem) ShowMessage(problem);
+        else CommitEdit();
     }
 
     private void EditCylinders()

@@ -35,6 +35,7 @@ DRAW YOUR OWN
   - Delete key: first press leaves a wire, second press removes the wire.
   - New tags are Memory. Change the Type to Input in the tag table so you can
     click its contact while running.
+  - Right-click a tag in the table (or press F2) to rename it everywhere.
   - Editing is locked while running. Press Stop first.
 
 CYLINDERS

@@ -200,6 +200,22 @@ public class EngineTests
     }
 
     [Fact]
+    public void Rename_UpdatesContactsCoilsOppositesAndCylinders()
+    {
+        var project = Make(LatchRung()).Project;
+        project.SetOpposite(project.FindTag("START_PB")!, project.FindTag("STOP_PB")!);
+        project.Cylinders.Add(new Cylinder { ExtendOutput = "START_LATCH" });
+
+        Assert.True(project.Rename(project.FindTag("START_LATCH")!, "RUN") is null);
+        Assert.True(project.Rename(project.FindTag("START_PB")!, "GO") is null);
+        Assert.Equal("RUN", project.Rungs[0].Grid[0, 2].Tag);
+        Assert.Equal("RUN", project.Rungs[0].Grid[1, 0].Tag);
+        Assert.Equal("RUN", project.Cylinders[0].ExtendOutput);
+        Assert.Equal("GO", project.FindTag("STOP_PB")!.Opposite);
+        Assert.False(project.Rename(project.FindTag("GO")!, "RUN") is null); // name taken
+    }
+
+    [Fact]
     public void Json_RoundTrips()
     {
         var project = Make(LatchRung(), CounterRung()).Project;
