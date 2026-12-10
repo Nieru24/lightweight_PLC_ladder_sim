@@ -3,17 +3,16 @@ using System.Drawing.Drawing2D;
 namespace LadderSim;
 
 /// <summary>Icon bar of ladder elements, like the one in TIA Portal. Drag an icon onto a rung.</summary>
-internal static class ElementBar
+public static class ElementBar
 {
     private static readonly (Tool Tool, string Tip)[] Items =
     {
         (Tool.NO, "NO contact"), (Tool.NC, "NC contact"),
         (Tool.RisingEdge, "Rising edge contact (P)"), (Tool.FallingEdge, "Falling edge contact (N)"),
-(Tool.Coil, "Coil"),
-        (Tool.SetCoil, "Set coil"), (Tool.ResetCoil, "Reset coil"),
-(Tool.TON, "TON on-delay timer"), (Tool.TOF, "TOF off-delay timer"), (Tool.TP, "TP pulse timer"),
-(Tool.CTU, "CTU count-up counter"), (Tool.CTD, "CTD count-down counter"),
-(Tool.Branch, "Branch"), (Tool.Wire, "Wire"),
+        (Tool.Coil, "Coil"), (Tool.SetCoil, "Set coil"), (Tool.ResetCoil, "Reset coil"),
+        (Tool.TON, "TON on-delay timer"), (Tool.TOF, "TOF off-delay timer"), (Tool.TP, "TP pulse timer"),
+        (Tool.CTU, "CTU count-up counter"), (Tool.CTD, "CTD count-down counter"), (Tool.Compare, "Compare"),
+        (Tool.Branch, "Branch"), (Tool.Wire, "Wire"),
     };
 
     public static ToolStrip Create()

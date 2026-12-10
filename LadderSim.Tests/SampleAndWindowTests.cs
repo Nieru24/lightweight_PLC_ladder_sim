@@ -38,7 +38,6 @@ public class SampleAndWindowTests
     public void Window_OpensEverySample()
     {
         string? shots = Environment.GetEnvironmentVariable("LADDER_SHOTS");
-        ApplicationConfiguration.Initialize();
         using var form = new MainForm { StartPosition = FormStartPosition.Manual, Location = new Point(-4000, -4000) };
         form.Show();
         foreach (string file in Samples())

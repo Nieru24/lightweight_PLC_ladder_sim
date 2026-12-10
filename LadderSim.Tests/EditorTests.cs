@@ -83,6 +83,13 @@ public class EditorTests
     }
 
     [Fact]
+    public void ElementBar_HasAButtonForEveryTool()
+    {
+        using var bar = ElementBar.Create();
+        Assert.Equal(Enum.GetValues<Tool>().Length, bar.Items.Count);
+    }
+
+    [Fact]
     public void Delete_TurnsElementIntoWireThenNothing()
     {
         var rung = Rung.Blank();

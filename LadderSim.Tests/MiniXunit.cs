@@ -54,6 +54,9 @@ namespace LadderSim.Tests
         [STAThread]
         private static int Main()
         {
+            // Must happen before any test creates a control.
+            System.Windows.Forms.Application.EnableVisualStyles();
+            System.Windows.Forms.Application.SetCompatibleTextRenderingDefault(false);
             int passed = 0, failed = 0;
             foreach (var type in Assembly.GetExecutingAssembly().GetTypes())
                 foreach (var method in type.GetMethods(BindingFlags.Public | BindingFlags.Instance))
