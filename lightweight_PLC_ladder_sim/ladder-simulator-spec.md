@@ -99,7 +99,7 @@ Run every 50 ms (configurable):
 - A counter must have its R input connected, or it can never be reset (show a warning).
 
 ## 9. Useful extras
-- **Auto cylinder.** A cylinder has a valve type (single solenoid with spring return, or double solenoid), output tags, two sensor tags (retracted, extended) and a travel time. The sensors move by themselves. Saved in JSON under `"cylinders"`.
+- **Auto cylinder.** A cylinder has a valve type (single solenoid with spring return, double solenoid, or 5/3 centre closed), output tags, two sensor tags (retracted, extended) and a travel time. The sensors move by themselves. Saved in JSON under `"cylinders"`.
 - **Step highlight.** Show which memory bit (S1, S2, …) is currently on in a status strip.
 - **Initial values.** The tag table has an "initial value" column applied on Reset.
 - **Export to text.** Dump the rungs as boolean lines (`S2 = ((S1 & T1.Q) | S2) & !S3`) for use in documentation.

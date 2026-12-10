@@ -50,6 +50,17 @@ public class CylinderTests
     }
 
     [Fact]
+    public void ClosedCentre_StopsMidStroke()
+    {
+        var (e, c) = Make(ValveType.ClosedCentre);
+        Set(e, "EXT", true); e.Scan(50);
+        Set(e, "EXT", false); e.Scan(500);
+        Assert.Equal(0.5, c.Position);
+        Set(e, "RET", true); e.Scan(500);
+        Assert.Equal(0.0, c.Position);
+    }
+
+    [Fact]
     public void SensorsCannotBeClicked_AndCylindersAreSaved()
     {
         var (e, _) = Make(ValveType.DoubleSolenoid);

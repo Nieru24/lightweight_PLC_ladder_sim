@@ -13,6 +13,7 @@ internal sealed class CylinderDialog : Form
     {
         (ValveType.SingleSolenoid, "Single solenoid, spring return"),
         (ValveType.DoubleSolenoid, "Double solenoid"),
+        (ValveType.ClosedCentre, "5/3, centre closed"),
     };
 
     private CylinderDialog(IEnumerable<Cylinder> cylinders)
