@@ -2,9 +2,7 @@ Ladder Sim v0.1
 Practice tool. Final check on the real station.
 
 STARTING
-  This build needs the free .NET 10 Desktop Runtime (x64) from Microsoft:
-  https://dotnet.microsoft.com/download/dotnet/10.0
-  Install it once.
+  Nothing to install first. Works on 64-bit Windows.
 
   1. Unzip the whole folder.
   2. Double-click LadderSim.exe.
