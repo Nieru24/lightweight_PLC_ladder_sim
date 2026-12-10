@@ -12,7 +12,7 @@ public class SampleAndWindowTests
     [Fact]
     public void AllSamples_LoadWithoutErrorsOrWarnings()
     {
-        Assert.Equal(5, Samples().Length);
+        Assert.Equal(11, Samples().Length);
         foreach (string file in Samples())
             Assert.Empty(Engine.Validate(ProjectIO.Load(file)));
     }

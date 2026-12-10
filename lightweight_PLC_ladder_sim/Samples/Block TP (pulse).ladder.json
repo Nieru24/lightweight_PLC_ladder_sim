@@ -1,0 +1,14 @@
+{
+  "tags": [
+    { "name": "BUTTON", "type": "Input", "init": 0 },
+    { "name": "BUZZER", "type": "Output", "init": 0 }
+  ],
+  "rungs": [
+    { "comment": "Switch on: the buzzer sounds for exactly 2 seconds",
+      "cells": [
+        { "r": 0, "c": 0, "type": "NO", "tag": "BUTTON" },
+        { "r": 0, "c": 1, "type": "TP", "tag": "T1", "pt": 2000 },
+        { "r": 0, "c": 2, "type": "Coil", "tag": "BUZZER" }
+      ] }
+  ]
+}

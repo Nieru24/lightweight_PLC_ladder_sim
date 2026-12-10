@@ -1,0 +1,26 @@
+{
+  "tags": [
+    { "name": "PART", "type": "Input", "init": 0 },
+    { "name": "RESET", "type": "Input", "init": 0 },
+    { "name": "HALF_FULL", "type": "Output", "init": 0 },
+    { "name": "FULL", "type": "Output", "init": 0 }
+  ],
+  "rungs": [
+    { "comment": "Switch PART on several times. RESET starts again",
+      "cells": [
+        { "r": 0, "c": 0, "type": "NO", "tag": "PART" },
+        { "r": 0, "c": 1, "type": "CTU", "tag": "C1", "pv": 6 },
+        { "r": 1, "c": 0, "type": "NO", "tag": "RESET" }
+      ] },
+    { "comment": "On from the 3rd part",
+      "cells": [
+        { "r": 0, "c": 0, "type": "Compare", "tag": "C1.CV", "op": ">=", "value": 3 },
+        { "r": 0, "c": 1, "type": "Coil", "tag": "HALF_FULL" }
+      ] },
+    { "comment": "On from the 6th part",
+      "cells": [
+        { "r": 0, "c": 0, "type": "Compare", "tag": "C1.CV", "op": ">=", "value": 6 },
+        { "r": 0, "c": 1, "type": "Coil", "tag": "FULL" }
+      ] }
+  ]
+}

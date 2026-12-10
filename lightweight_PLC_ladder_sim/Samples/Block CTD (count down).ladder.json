@@ -1,0 +1,16 @@
+{
+  "tags": [
+    { "name": "TAKE", "type": "Input", "init": 0 },
+    { "name": "REFILL", "type": "Input", "init": 0 },
+    { "name": "EMPTY", "type": "Output", "init": 0 }
+  ],
+  "rungs": [
+    { "comment": "Switch REFILL on then off, then switch TAKE on 3 times",
+      "cells": [
+        { "r": 0, "c": 0, "type": "NO", "tag": "TAKE" },
+        { "r": 0, "c": 1, "type": "CTD", "tag": "C1", "pv": 3 },
+        { "r": 0, "c": 2, "type": "Coil", "tag": "EMPTY" },
+        { "r": 1, "c": 0, "type": "NO", "tag": "REFILL" }
+      ] }
+  ]
+}

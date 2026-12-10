@@ -1,0 +1,14 @@
+{
+  "tags": [
+    { "name": "SWITCH", "type": "Input", "init": 0 },
+    { "name": "FAN", "type": "Output", "init": 0 }
+  ],
+  "rungs": [
+    { "comment": "Switch off: the fan keeps running for 3 seconds",
+      "cells": [
+        { "r": 0, "c": 0, "type": "NO", "tag": "SWITCH" },
+        { "r": 0, "c": 1, "type": "TOF", "tag": "T1", "pt": 3000 },
+        { "r": 0, "c": 2, "type": "Coil", "tag": "FAN" }
+      ] }
+  ]
+}
