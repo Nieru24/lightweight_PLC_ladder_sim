@@ -8,7 +8,7 @@ internal sealed class CellDialog : Form
 
     private CellDialog(Project project, Cell cell)
     {
-        bool block = cell.Type is ElType.TON or ElType.CTU;
+        bool block = cell.Type.IsBlock();
         Text = block ? $"{cell.Type} settings" : "Choose tag";
         FormBorderStyle = FormBorderStyle.FixedDialog;
         StartPosition = FormStartPosition.CenterParent;
@@ -25,18 +25,18 @@ internal sealed class CellDialog : Form
         {
             layout.Controls.Add(new Label
             {
-                Text = cell.Type == ElType.TON ? "PT (ms)" : "PV (count)", AutoSize = true, Anchor = AnchorStyles.Left,
+                Text = cell.Type.IsTimer() ? "PT (ms)" : "PV (count)", AutoSize = true, Anchor = AnchorStyles.Left,
             });
-            _preset.Value = Math.Clamp(cell.Type == ElType.TON ? cell.PtMs : cell.Pv, 0, 100_000_000);
+            _preset.Value = Math.Clamp(cell.Type.IsTimer() ? cell.PtMs : cell.Pv, 0, 100_000_000);
             layout.Controls.Add(_preset);
         }
         else
         {
             _name.Items.AddRange(project.Tags.Select(t => (object)t.Name).ToArray());
             // Contacts can also read a timer or counter output.
-            if (cell.Type != ElType.Coil)
+            if (!cell.Type.IsCoil())
                 foreach (var other in project.Rungs.SelectMany(r => r.Grid.Cast<Cell>()))
-                    if (other.Type is ElType.TON or ElType.CTU && other.Tag.Length > 0)
+                    if (other.Type.IsBlock() && other.Tag.Length > 0)
                         _name.Items.Add(other.Tag + ".Q");
         }
 
@@ -59,11 +59,11 @@ internal sealed class CellDialog : Form
         string name = dialog._name.Text.Trim();
         int preset = (int)dialog._preset.Value;
         bool changed = name != cell.Tag
-            || (cell.Type == ElType.TON && preset != cell.PtMs)
-            || (cell.Type == ElType.CTU && preset != cell.Pv);
+            || (cell.Type.IsTimer() && preset != cell.PtMs)
+            || (cell.Type.IsCounter() && preset != cell.Pv);
         cell.Tag = name;
-        if (cell.Type == ElType.TON) cell.PtMs = preset;
-        if (cell.Type == ElType.CTU) cell.Pv = preset;
+        if (cell.Type.IsTimer()) cell.PtMs = preset;
+        if (cell.Type.IsCounter()) cell.Pv = preset;
         return changed;
     }
 }

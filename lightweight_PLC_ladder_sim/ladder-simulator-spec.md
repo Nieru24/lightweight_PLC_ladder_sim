@@ -30,6 +30,7 @@ Not a goal: matching Siemens exactly, real hardware, networking, HMI.
 | NO contact `-| |-` | passes power if its bit is 1 |
 | NC contact `-|/|-` | passes power if its bit is 0 |
 | Coil `-( )-` | writes the incoming power state to its bit every scan |
+| Set / Reset coil `-(S)-` `-(R)-` | while powered, switches its bit on / off; otherwise leaves it. One tag may have several. Mixing with a normal coil is an error |
 | TON timer | IN, PT (ms). Q = 1 after IN has been on for PT. ET counts up. Resets when IN goes off |
 | CTU counter | Inputs CU (count up) and R (reset), preset PV. Adds 1 to CV on each **rising edge** of CU (off to on). Q = 1 when CV >= PV. R = 1 sets CV back to 0 |
 | Branch | parallel path: opens below an element and closes back on the rung |

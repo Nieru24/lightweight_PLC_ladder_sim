@@ -3,7 +3,8 @@ using System.Drawing.Imaging;
 
 namespace LadderSim;
 
-public enum Tool { NO, NC, Coil, TON, CTU, Branch, Wire }
+/// <summary>Items in the element bar. Names other than Branch match <see cref="ElType"/>.</summary>
+public enum Tool { NO, NC, Coil, SetCoil, ResetCoil, TON, CTU, Branch, Wire }
 
 /// <summary>Draws all rungs and handles selection and drag and drop.</summary>
 public sealed class LadderCanvas : ScrollableControl
@@ -198,6 +199,8 @@ public sealed class LadderCanvas : ScrollableControl
                         DrawContact(g, cell, rect, mid, left, right);
                         break;
                     case ElType.Coil:
+                    case ElType.SetCoil:
+                    case ElType.ResetCoil:
                         DrawCoil(g, cell, rect, mid, left);
                         break;
                     case ElType.TON:
@@ -231,12 +234,14 @@ public sealed class LadderCanvas : ScrollableControl
         using var pen = new Pen(_engine!.Read(cell.Tag) ? On : Color.Black, 2);
         g.DrawArc(pen, cx - 12, mid - 12, 14, 24, 90, 180);
         g.DrawArc(pen, cx - 2, mid - 12, 14, 24, 270, 180);
+        if (cell.Type != ElType.Coil)
+            g.DrawString(cell.Type == ElType.SetCoil ? "S" : "R", _bold, Brushes.Black, cx - 6, mid - 8);
         DrawName(g, cell.Tag, rect);
     }
 
     private void DrawBlock(Graphics g, Cell cell, Rectangle rect, int mid, Pen left, Pen right, bool reset)
     {
-        bool counter = cell.Type == ElType.CTU;
+        bool counter = cell.Type.IsCounter();
         var box = new Rectangle(rect.X + 14, rect.Y + 15, CellW - 28, counter ? CellH + 30 : CellH - 21);
         g.FillRectangle(Brushes.WhiteSmoke, box);
         g.DrawRectangle(Pens.Black, box);
@@ -292,7 +297,7 @@ public sealed class LadderCanvas : ScrollableControl
         if (hit is null || !Running) return;
 
         var cell = CellAt(hit);
-        if (cell.Type is not (ElType.NO or ElType.NC)) return;
+        if (!cell.Type.IsContact()) return;
         var tag = _engine!.Project.FindTag(cell.Tag);
         if (tag is not { Type: TagType.Input }) return;
         _engine.Project.SetValue(tag, !tag.Value);
@@ -344,7 +349,7 @@ public sealed class LadderCanvas : ScrollableControl
         {
             case Tool.Branch:
                 return hit.Row > 0 && !RungEditor.IsReserved(rung, hit.Row, hit.Col)
-                    && rung.Grid[hit.Row, hit.Col].Type != ElType.Coil;
+                    && !rung.Grid[hit.Row, hit.Col].Type.IsCoil();
             case Tool tool:
                 return RungEditor.CanPlace(rung, hit.Row, hit.Col, ToElement(tool));
             case Moving m:
@@ -396,8 +401,8 @@ public sealed class LadderCanvas : ScrollableControl
         else if (data is Tool tool)
         {
             var cell = new Cell { Type = ToElement(tool) };
-            if (cell.Type == ElType.TON) { cell.Tag = RungEditor.NextInstanceName(project, "T"); cell.PtMs = 1000; }
-            if (cell.Type == ElType.CTU) { cell.Tag = RungEditor.NextInstanceName(project, "C"); cell.Pv = 3; }
+            if (cell.Type.IsTimer()) { cell.Tag = RungEditor.NextInstanceName(project, "T"); cell.PtMs = 1000; }
+            if (cell.Type.IsCounter()) { cell.Tag = RungEditor.NextInstanceName(project, "C"); cell.Pv = 3; }
             changed = RungEditor.Place(rung, hit.Row, hit.Col, cell);
             if (changed && tool is not Tool.Wire) added = rung.Grid[hit.Row, hit.Col];
         }
@@ -405,8 +410,8 @@ public sealed class LadderCanvas : ScrollableControl
         {
             bool copy = (e.KeyState & 8) != 0;
             var cell = CellAt(m.From).Clone();
-            if (copy && cell.Type is ElType.TON or ElType.CTU)
-                cell.Tag = RungEditor.NextInstanceName(project, cell.Type == ElType.TON ? "T" : "C");
+            if (copy && cell.Type.IsBlock())
+                cell.Tag = RungEditor.NextInstanceName(project, cell.Type.IsTimer() ? "T" : "C");
             changed = RungEditor.Move(project.Rungs[m.From.Rung], m.From.Row, m.From.Col,
                 rung, hit.Row, hit.Col, cell, copy);
         }
@@ -416,7 +421,7 @@ public sealed class LadderCanvas : ScrollableControl
         Focus();
         NotifyEdited();
         // Ask for a tag right after dropping a new contact or coil.
-        if (added is { Type: ElType.NO or ElType.NC or ElType.Coil })
+        if (added is not null && (added.Type.IsContact() || added.Type.IsCoil()))
             BeginInvoke(() => CellEditRequested?.Invoke(added));
     }
 

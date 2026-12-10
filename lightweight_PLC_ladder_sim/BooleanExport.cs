@@ -39,6 +39,12 @@ public static class BooleanExport
                         case ElType.Coil:
                             output.AppendLine($"{cell.Tag} = {input?.Text ?? "0"}");
                             break;
+                        case ElType.SetCoil:
+                            output.AppendLine($"SET {cell.Tag} when {input?.Text ?? "0"}");
+                            break;
+                        case ElType.ResetCoil:
+                            output.AppendLine($"RESET {cell.Tag} when {input?.Text ?? "0"}");
+                            break;
                         case ElType.TON:
                             output.AppendLine($"{cell.Tag}: TON(IN = {input?.Text ?? "0"}, PT = {cell.PtMs} ms)");
                             node[r, c + 1] = new Expr(cell.Tag + ".Q", false);

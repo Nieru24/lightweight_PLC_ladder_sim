@@ -15,7 +15,7 @@ public static class RungEditor
         if (!Inside(r, c) || element.Type == ElType.None || IsReserved(rung, r, c)) return false;
         var g = rung.Grid;
         for (int x = 0; x < c; x++)
-            if (g[r, x].Type == ElType.Coil) return false; // nothing goes after a coil
+            if (g[r, x].Type.IsCoil()) return false; // nothing goes after a coil
 
         var target = g[r, c];
         if (element.Type == ElType.Wire && target.IsElement) return false;
@@ -23,13 +23,13 @@ public static class RungEditor
         bool newRow = r > 0 && Enumerable.Range(0, Rung.Cols).All(x => g[r, x].IsEmpty);
         int counterColumn = r > 0 ? CounterColumn(rung, r - 1) : -1;
 
-        if (element.Type == ElType.Coil)
+        if (element.Type.IsCoil())
         {
             for (int x = c + 1; x < Rung.Cols; x++)
                 if (g[r, x].IsElement || g[r, x].LinkUp || IsReserved(rung, r, x)) return false;
         }
 
-        if (element.Type == ElType.CTU)
+        if (element.Type.IsCounter())
         {
             if (r + 1 >= Rung.Rows || g[r + 1, c].IsElement || g[r + 1, c].LinkUp) return false;
         }
@@ -40,21 +40,21 @@ public static class RungEditor
         placed.LinkUp = g[r, c].LinkUp; // links belong to the position, not the element
         g[r, c] = placed;
 
-        if (placed.Type == ElType.Coil)
+        if (placed.Type.IsCoil())
             for (int x = c + 1; x < Rung.Cols; x++) g[r, x] = new Cell();
-        if (placed.Type == ElType.CTU)
+        if (placed.Type.IsCounter())
             g[r + 1, c] = new Cell();
 
         if (newRow && counterColumn > c)
         {
             // This row feeds a counter's R input: wire it across to the block.
-            if (placed.Type != ElType.Coil)
+            if (!placed.Type.IsCoil())
                 for (int x = c + 1; x < counterColumn; x++) g[r, x] = new Cell { Type = ElType.Wire };
         }
         else if (newRow && g[r - 1, c].Type != ElType.None)
         {
             // Dropped below an element: make it a parallel branch.
-            if (placed.Type != ElType.Coil) g[r, c].LinkUp = true;
+            if (!placed.Type.IsCoil()) g[r, c].LinkUp = true;
             if (c > 0) g[r, c - 1].LinkUp = true;
         }
         return true;
@@ -63,7 +63,7 @@ public static class RungEditor
     /// <summary>Adds or removes the vertical link at the right edge of (r, c).</summary>
     public static bool ToggleLink(Rung rung, int r, int c)
     {
-        if (!Inside(r, c) || r == 0 || IsReserved(rung, r, c) || rung.Grid[r, c].Type == ElType.Coil) return false;
+        if (!Inside(r, c) || r == 0 || IsReserved(rung, r, c) || rung.Grid[r, c].Type.IsCoil()) return false;
         rung.Grid[r, c].LinkUp = !rung.Grid[r, c].LinkUp;
         return true;
     }
@@ -97,7 +97,7 @@ public static class RungEditor
     }
 
     /// <summary>The cell under a counter belongs to the counter block.</summary>
-    public static bool IsReserved(Rung rung, int r, int c) => r > 0 && rung.Grid[r - 1, c].Type == ElType.CTU;
+    public static bool IsReserved(Rung rung, int r, int c) => r > 0 && rung.Grid[r - 1, c].Type.IsCounter();
 
     public static string NextInstanceName(Project project, string prefix)
     {
@@ -112,7 +112,7 @@ public static class RungEditor
     private static int CounterColumn(Rung rung, int r)
     {
         for (int c = 0; c < Rung.Cols; c++)
-            if (rung.Grid[r, c].Type == ElType.CTU) return c;
+            if (rung.Grid[r, c].Type.IsCounter()) return c;
         return -1;
     }
 
@@ -126,7 +126,7 @@ public static class RungEditor
         for (int x = c; x <= free; x++)
         {
             // Moving past a branch point or a counter would break the wiring.
-            if (g[r, x].Type == ElType.CTU || IsReserved(rung, r, x)) return false;
+            if (g[r, x].Type.IsCounter() || IsReserved(rung, r, x)) return false;
             if (x < free && (g[r, x].LinkUp || (r + 1 < Rung.Rows && g[r + 1, x].LinkUp))) return false;
         }
         bool freeLink = g[r, free].LinkUp;

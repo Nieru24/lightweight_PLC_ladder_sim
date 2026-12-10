@@ -60,7 +60,7 @@ public sealed class Engine
     private void ScanRung(Rung rung, int elapsedMs)
     {
         var power = new bool[Rung.Rows, Rung.Cols + 1];
-        var coils = new List<(string Tag, bool Value)>();
+        var coils = new List<(ElType Type, string Tag, bool Power)>();
         for (int r = 0; r < Rung.Rows; r++) power[r, 0] = true;
 
         // Power only flows left to right through cells, and vertical links join points in the
@@ -84,7 +84,9 @@ public sealed class Engine
                         output = input && !Read(cell.Tag);
                         break;
                     case ElType.Coil:
-                        coils.Add((cell.Tag, input));
+                    case ElType.SetCoil:
+                    case ElType.ResetCoil:
+                        coils.Add((cell.Type, cell.Tag, input));
                         break;
                     case ElType.TON:
                         output = UpdateTimer(cell, input, elapsedMs);
@@ -100,10 +102,11 @@ public sealed class Engine
         }
 
         // Coils are written after the rung is solved, so the whole rung sees the same values.
-        foreach (var (name, value) in coils)
+        foreach (var (type, name, powered) in coils)
         {
-            var tag = Project.FindTag(name);
-            if (tag is not null) tag.Value = value;
+            if (Project.FindTag(name) is not { } tag) continue;
+            if (type == ElType.Coil) tag.Value = powered;
+            else if (powered) tag.Value = type == ElType.SetCoil; // set/reset only act while powered
         }
         _power[rung] = power;
     }
@@ -158,6 +161,7 @@ public sealed class Engine
     {
         var messages = new List<Message>();
         var coils = new Dictionary<string, List<int>>();
+        var latches = new HashSet<string>(); // tags written by set or reset coils
         var instances = new Dictionary<string, List<int>>();
 
         for (int i = 0; i < project.Rungs.Count; i++)
@@ -173,17 +177,20 @@ public sealed class Engine
                     string where = $"Network {n}, row {r + 1}, column {c + 1}";
                     if (noName) Error($"{where}: {cell.Type} has no tag.");
 
+                    if (cell.Type.IsCoil())
+                    {
+                        if (!noName && cell.Type == ElType.Coil) Add(coils, cell.Tag, n);
+                        else if (!noName) latches.Add(cell.Tag);
+                        for (int x = c + 1; x < Rung.Cols; x++)
+                            if (rung.Grid[r, x].Type != ElType.None)
+                            {
+                                Error($"{where}: a coil must be the last element in its row.");
+                                break;
+                            }
+                    }
+
                     switch (cell.Type)
                     {
-                        case ElType.Coil:
-                            if (!noName) Add(coils, cell.Tag, n);
-                            for (int x = c + 1; x < Rung.Cols; x++)
-                                if (rung.Grid[r, x].Type != ElType.None)
-                                {
-                                    Error($"{where}: a coil must be the last element in its row.");
-                                    break;
-                                }
-                            break;
                         case ElType.TON:
                             if (!noName) Add(instances, cell.Tag, n);
                             if (cell.PtMs <= 0) Error($"{where}: timer {cell.Tag} has no PT value.");
@@ -215,12 +222,15 @@ public sealed class Engine
             {
                 if (sensor.Length == 0) continue;
                 if (!sensors.Add(sensor)) Error($"Sensor {sensor} is used by more than one cylinder end.");
-                if (coils.ContainsKey(sensor)) Error($"{sensor} is a cylinder sensor, so a coil cannot write it.");
+                if (coils.ContainsKey(sensor) || latches.Contains(sensor))
+                    Error($"{sensor} is a cylinder sensor, so a coil cannot write it.");
             }
         }
 
         foreach (var (name, nets) in coils.Where(p => p.Value.Count > 1))
             Error($"Duplicate coil: {name} is used in networks {string.Join(", ", nets)}.");
+        foreach (string name in coils.Keys.Where(latches.Contains))
+            Error($"Duplicate coil: {name} has a normal coil and also a set/reset coil.");
         foreach (var (name, nets) in instances.Where(p => p.Value.Count > 1))
             Error($"Duplicate timer/counter name: {name} is used in networks {string.Join(", ", nets)}.");
         return messages;
@@ -242,7 +252,7 @@ public sealed class Engine
         for (int c = 0; c < x; c++)
         {
             for (int r = 0; r < Rung.Rows; r++)
-                power[r, c + 1] = power[r, c] && rung.Grid[r, c].Type is not (ElType.None or ElType.Coil);
+                power[r, c + 1] = power[r, c] && rung.Grid[r, c].Type != ElType.None && !rung.Grid[r, c].Type.IsCoil();
             JoinLinks(rung, c, power);
         }
         return power[row, x];

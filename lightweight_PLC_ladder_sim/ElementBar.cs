@@ -8,7 +8,8 @@ internal static class ElementBar
     private static readonly (Tool Tool, string Tip)[] Items =
     {
         (Tool.NO, "NO contact"), (Tool.NC, "NC contact"), (Tool.Coil, "Coil"),
-        (Tool.TON, "TON timer"), (Tool.CTU, "CTU counter"), (Tool.Branch, "Branch"), (Tool.Wire, "Wire"),
+        (Tool.SetCoil, "Set coil"), (Tool.ResetCoil, "Reset coil"),
+(Tool.TON, "TON timer"), (Tool.CTU, "CTU counter"), (Tool.Branch, "Branch"), (Tool.Wire, "Wire"),
     };
 
     public static ToolStrip Create()
@@ -54,10 +55,17 @@ internal static class ElementBar
                 if (tool == Tool.NC) g.DrawLine(pen, 9, 18, 23, 4);
                 break;
             case Tool.Coil:
-                g.DrawLine(pen, 2, 11, 9, 11);
-                g.DrawLine(pen, 23, 11, 30, 11);
-                g.DrawArc(pen, 9, 4, 8, 14, 90, 180);
-                g.DrawArc(pen, 15, 4, 8, 14, 270, 180);
+            case Tool.SetCoil:
+            case Tool.ResetCoil:
+                g.DrawLine(pen, 2, 11, 7, 11);
+                g.DrawLine(pen, 25, 11, 30, 11);
+                g.DrawArc(pen, 7, 3, 8, 16, 90, 180);
+                g.DrawArc(pen, 17, 3, 8, 16, 270, 180);
+                if (tool != Tool.Coil)
+                    using (var middle = new StringFormat
+                           { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
+                        g.DrawString(tool == Tool.SetCoil ? "S" : "R", font, Brushes.Black,
+                            new RectangleF(0, 3, 32, 17), middle);
                 break;
             case Tool.TON:
             case Tool.CTU:

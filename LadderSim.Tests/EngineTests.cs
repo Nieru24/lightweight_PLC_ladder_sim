@@ -178,6 +178,28 @@ public class EngineTests
     }
 
     [Fact]
+    public void SetAndResetCoils_LatchTheBit()
+    {
+        var e = Make(
+            Row(No("ON"), new Cell { Type = ElType.SetCoil, Tag = "M" }),
+            Row(No("OFF"), new Cell { Type = ElType.ResetCoil, Tag = "M" }));
+        Assert.Empty(Engine.Validate(e.Project));
+
+        Set(e, "ON", true); e.Scan(50);
+        Set(e, "ON", false); e.Scan(50);
+        Assert.True(e.Read("M"));
+        Set(e, "OFF", true); e.Scan(50);
+        Assert.False(e.Read("M"));
+    }
+
+    [Fact]
+    public void NormalCoilPlusSetCoil_IsAnError()
+    {
+        var e = Make(Row(No("A"), Coil("M")), Row(No("B"), new Cell { Type = ElType.SetCoil, Tag = "M" }));
+        Assert.True(Engine.HasErrors(Engine.Validate(e.Project)));
+    }
+
+    [Fact]
     public void Json_RoundTrips()
     {
         var project = Make(LatchRung(), CounterRung()).Project;

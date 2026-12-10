@@ -2,7 +2,17 @@ namespace LadderSim;
 
 // Plain data. No UI code here, so the engine can be tested on its own.
 
-public enum ElType { None, NO, NC, Coil, TON, CTU, Wire }
+public enum ElType { None, NO, NC, Coil, TON, CTU, Wire, SetCoil, ResetCoil }
+
+public static class ElTypes
+{
+    public static bool IsContact(this ElType t) => t is ElType.NO or ElType.NC;
+    public static bool IsCoil(this ElType t) => t is ElType.Coil or ElType.SetCoil or ElType.ResetCoil;
+    public static bool IsTimer(this ElType t) => t is ElType.TON;
+    public static bool IsCounter(this ElType t) => t is ElType.CTU;
+    /// <summary>A timer or counter: it has an instance name and a preset.</summary>
+    public static bool IsBlock(this ElType t) => t.IsTimer() || t.IsCounter();
+}
 
 public enum TagType { Input, Memory, Output }
 
@@ -55,7 +65,7 @@ public sealed class Rung
                 for (int c = 0; c < Cols; c++)
                 {
                     if (!Grid[r, c].IsEmpty) last = Math.Max(last, r);
-                    if (Grid[r, c].Type == ElType.CTU && r + 1 < Rows) last = Math.Max(last, r + 1);
+                    if (Grid[r, c].Type.IsCounter() && r + 1 < Rows) last = Math.Max(last, r + 1);
                 }
             return last + 1;
         }
@@ -132,7 +142,7 @@ public sealed class Project
         foreach (var rung in Rungs)
             foreach (var cell in rung.Grid)
             {
-                if (cell.Type is not (ElType.NO or ElType.NC or ElType.Coil)) continue;
+                if (!cell.Type.IsContact() && !cell.Type.IsCoil()) continue;
                 // Names with a dot (T1.Q, C1.Q) belong to timers and counters.
                 if (cell.Tag.Length == 0 || cell.Tag.Contains('.')) continue;
                 if (FindTag(cell.Tag) is null) Tags.Add(new Tag { Name = cell.Tag });
