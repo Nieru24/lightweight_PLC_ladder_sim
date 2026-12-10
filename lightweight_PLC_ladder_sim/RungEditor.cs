@@ -6,7 +6,7 @@ public static class RungEditor
     public static bool CanPlace(Rung rung, int r, int c, ElType type)
     {
         // Try it on a copy, so the rules live in one place.
-        return Place(Copy(rung), r, c, new Cell { Type = type });
+        return Place(rung.Clone(), r, c, new Cell { Type = type });
     }
 
     /// <summary>Puts an element or wire at (r, c). Returns false if it is not allowed there.</summary>
@@ -107,6 +107,34 @@ public static class RungEditor
         return prefix + n;
     }
 
+    /// <summary>
+    /// A copy of a rung for pasting into the project. Timers and counters get new names, and
+    /// references to them inside the copy (such as T1.Q) follow.
+    /// </summary>
+    public static Rung Duplicate(Project project, Rung source)
+    {
+        var copy = source.Clone();
+        var used = project.Rungs.Append(source).SelectMany(x => x.Grid.Cast<Cell>()).Select(x => x.Tag).ToHashSet();
+        var renamed = new Dictionary<string, string>();
+        foreach (var cell in copy.Grid)
+        {
+            if (!cell.Type.IsBlock() || cell.Tag.Length == 0) continue;
+            string prefix = cell.Type.IsTimer() ? "T" : "C";
+            int n = 1;
+            while (used.Contains(prefix + n)) n++;
+            used.Add(prefix + n);
+            renamed[cell.Tag] = prefix + n;
+            cell.Tag = prefix + n;
+        }
+        foreach (var cell in copy.Grid)
+        {
+            int dot = cell.Tag.IndexOf('.');
+            if (dot > 0 && renamed.TryGetValue(cell.Tag[..dot], out string? name))
+                cell.Tag = name + cell.Tag[dot..];
+        }
+        return copy;
+    }
+
     private static bool Inside(int r, int c) => r >= 0 && r < Rung.Rows && c >= 0 && c < Rung.Cols;
 
     private static int CounterColumn(Rung rung, int r)
@@ -134,14 +162,5 @@ public static class RungEditor
         g[r, free].LinkUp = freeLink;
         g[r, c] = new Cell { Type = ElType.Wire };
         return true;
-    }
-
-    private static Rung Copy(Rung rung)
-    {
-        var copy = new Rung();
-        for (int r = 0; r < Rung.Rows; r++)
-            for (int c = 0; c < Rung.Cols; c++)
-                copy.Grid[r, c] = rung.Grid[r, c].Clone();
-        return copy;
     }
 }

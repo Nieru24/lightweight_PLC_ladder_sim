@@ -34,6 +34,7 @@ public sealed class MainForm : Form
     private string _snapshot = "";
     private string _savedSnapshot = "";
     private string? _path;
+    private Rung? _copiedRung;
 
     public MainForm()
     {
@@ -86,6 +87,13 @@ public sealed class MainForm : Form
             if (CellDialog.Edit(this, _engine.Project, cell)) CommitEdit();
         };
         _timer.Tick += (_, _) => Tick();
+        // On the ladder only, so Ctrl+C and Ctrl+V still work in text boxes.
+        _canvas.KeyDown += (_, e) =>
+        {
+            if (!e.Control) return;
+            if (e.KeyCode == Keys.C) CopyRung();
+            if (e.KeyCode == Keys.V) PasteRung();
+        };
 
         NewProject();
     }
@@ -129,6 +137,8 @@ public sealed class MainForm : Form
             Item("Undo", () => Step(_undo, _redo), Keys.Control | Keys.Z),
             Item("Redo", () => Step(_redo, _undo), Keys.Control | Keys.Y),
             new ToolStripSeparator(),
+            new ToolStripMenuItem("Copy rung", null, (_, _) => CopyRung()) { ShortcutKeyDisplayString = "Ctrl+C" },
+            new ToolStripMenuItem("Paste rung", null, (_, _) => PasteRung()) { ShortcutKeyDisplayString = "Ctrl+V" },
             Item("Rung comment...", EditComment),
             Item("Cylinders...", EditCylinders),
             Item("Rename tag...", RenameTag, Keys.F2),
@@ -311,6 +321,27 @@ public sealed class MainForm : Form
         }
         _engine.Project.Rungs.RemoveAt(selected);
         _canvas.Engine = _engine; // clears the selection
+        CommitEdit();
+    }
+
+    private void CopyRung()
+    {
+        int selected = _canvas.SelectedRung;
+        if (selected < 0)
+        {
+            ShowMessage("Click a rung first, then copy it.");
+            return;
+        }
+        // Keep a private copy, so later edits to the original do not change it.
+        _copiedRung = _engine.Project.Rungs[selected].Clone();
+    }
+
+    private void PasteRung()
+    {
+        if (_timer.Enabled || _copiedRung is null) return;
+        var rungs = _engine.Project.Rungs;
+        int selected = _canvas.SelectedRung;
+        rungs.Insert(selected < 0 ? rungs.Count : selected + 1, RungEditor.Duplicate(_engine.Project, _copiedRung));
         CommitEdit();
     }
 

@@ -47,6 +47,15 @@ public sealed class Rung
                 Grid[r, c] = new Cell();
     }
 
+    public Rung Clone()
+    {
+        var copy = new Rung { Comment = Comment };
+        for (int r = 0; r < Rows; r++)
+            for (int c = 0; c < Cols; c++)
+                copy.Grid[r, c] = Grid[r, c].Clone();
+        return copy;
+    }
+
     /// <summary>A new rung with a plain wire across the top row, ready for elements.</summary>
     public static Rung Blank()
     {

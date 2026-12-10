@@ -53,6 +53,7 @@ Optional later: CTD/CTUD counters, set/reset coils, edge contacts (P/N), compare
 4. Drag an element to move it. Ctrl+drag copies it.
 5. "Add rung" and "Delete rung" buttons. Rungs are numbered like TIA networks.
 6. Undo/Redo (store a JSON snapshot per edit).
+7. Ctrl+C / Ctrl+V copies the selected rung. Copied timers and counters get new names.
 
 ## 7. Data model
 - A rung is a grid of cells (row, column), at most 8 rows by 10 columns. Each cell holds an element, a wire, or nothing. An empty cell does not conduct.

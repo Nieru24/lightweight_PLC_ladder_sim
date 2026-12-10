@@ -66,6 +66,23 @@ public class EditorTests
     }
 
     [Fact]
+    public void Duplicate_RenamesTimersAndTheirReferences()
+    {
+        var rung = Rung.Blank();
+        rung.Comment = "delay";
+        rung.Grid[0, 0] = El(ElType.NO, "T1.Q");
+        rung.Grid[0, 1] = new Cell { Type = ElType.TON, Tag = "T1", PtMs = 500 };
+        var project = new Project();
+        project.Rungs.Add(rung);
+
+        var copy = RungEditor.Duplicate(project, rung);
+        Assert.Equal("T2", copy.Grid[0, 1].Tag);
+        Assert.Equal("T2.Q", copy.Grid[0, 0].Tag);
+        Assert.Equal("delay", copy.Comment);
+        Assert.Equal("T1", rung.Grid[0, 1].Tag); // original untouched
+    }
+
+    [Fact]
     public void Delete_TurnsElementIntoWireThenNothing()
     {
         var rung = Rung.Blank();
