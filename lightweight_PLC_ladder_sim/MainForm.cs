@@ -40,6 +40,7 @@ public sealed class MainForm : Form
     private Rung? _copiedRung;
     private readonly TimingRecorder _recorder = new();
     private ChartForm? _chart;
+    private Autosave? _autosave;
 
     public MainForm()
     {
@@ -523,6 +524,37 @@ public sealed class MainForm : Form
         }
     }
 
+    /// <summary>Starts keeping a spare copy, first offering back any left over from a crash.</summary>
+    public void EnableAutosave(string file, Func<bool> askRecover)
+    {
+        var autosave = new Autosave(file);
+        if (autosave.Read() is { } json && askRecover()) Recover(json);
+        _autosave = autosave;
+        UpdateAutosave();
+    }
+
+    private void Recover(string json)
+    {
+        Project project;
+        try { project = ProjectIO.FromJson(json); }
+        catch (InvalidDataException ex)
+        {
+            ShowMessage($"Could not recover your work: {ex.Message}");
+            return;
+        }
+        Show(project);
+        _path = null;
+        ClearHistory();
+        _savedSnapshot = ""; // still unsaved
+        UpdateTitle();
+    }
+
+    private void UpdateAutosave()
+    {
+        if (_snapshot == _savedSnapshot) _autosave?.Delete();
+        else _autosave?.Write(_snapshot);
+    }
+
     private bool ConfirmDiscard()
     {
         if (_snapshot == _savedSnapshot) return true;
@@ -533,6 +565,7 @@ public sealed class MainForm : Form
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
         if (!ConfirmDiscard()) e.Cancel = true;
+        else _autosave?.Delete(); // closed properly, nothing to recover
         base.OnFormClosing(e);
     }
 
@@ -540,6 +573,7 @@ public sealed class MainForm : Form
     {
         string name = _path is null ? "untitled" : Path.GetFileName(_path);
         Text = $"{AppName} - {name}{(_snapshot == _savedSnapshot ? "" : " *")}";
+        UpdateAutosave();
     }
 
     // ----- Running -----

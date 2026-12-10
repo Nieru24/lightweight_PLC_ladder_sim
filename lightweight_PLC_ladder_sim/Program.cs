@@ -6,6 +6,13 @@ internal static class Program
     static void Main()
     {
         ApplicationConfiguration.Initialize();
-        Application.Run(new MainForm());
+        var form = new MainForm();
+        string autosave = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "LadderSim", "autosave.ladder.json");
+        form.Shown += (_, _) => form.EnableAutosave(autosave, () => MessageBox.Show(form,
+            "Ladder Sim did not close properly last time. Get your unsaved work back?",
+            "Ladder Sim", MessageBoxButtons.YesNo) == DialogResult.Yes);
+        Application.Run(form);
     }
 }

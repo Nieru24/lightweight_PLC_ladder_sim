@@ -64,6 +64,10 @@ CYLINDERS
     5/3 centre closed: moves only while one output is on, and stops mid-stroke.
     Solenoid only: shows ON or OFF with its output. No sensors (use it for a magnet).
 
+AUTOSAVE
+  If the app or the PC crashes, start Ladder Sim again and answer Yes to get your
+  unsaved work back. Still save your own file with Ctrl+S.
+
 REPORTS
   File > Export PNG saves a picture of all rungs.
   File > Export text saves them as boolean lines.

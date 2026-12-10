@@ -182,4 +182,25 @@ public class SampleAndWindowTests
         var loaded = ProjectIO.FromJson(ProjectIO.ToJson(project));
         Assert.Equal("feeder extends", loaded.FindTag("S1")!.Description);
     }
+
+    [Fact]
+    public void Autosave_LeftoverWorkIsOfferedBack()
+    {
+        string file = Path.Combine(Path.GetTempPath(), $"ladder-test-{Guid.NewGuid():N}", "autosave.ladder.json");
+        var project = new Project();
+        project.Rungs.Add(Rung.Blank());
+        project.Tags.Add(new Tag { Name = "RESCUED" });
+        new Autosave(file).Write(ProjectIO.ToJson(project));
+
+        using var form = new MainForm();
+        bool asked = false;
+        form.EnableAutosave(file, () => asked = true);
+        Assert.True(asked);
+        Assert.True(form.Text.EndsWith("*"));
+        Assert.True(new Autosave(file).Read()!.Contains("RESCUED")); // kept until it is saved
+
+        new Autosave(file).Delete();
+        Assert.True(new Autosave(file).Read() is null);
+        Directory.Delete(Path.GetDirectoryName(file)!);
+    }
 }
