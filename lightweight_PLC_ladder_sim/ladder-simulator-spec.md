@@ -16,7 +16,7 @@ Not a goal: matching Siemens exactly, real hardware, networking, HMI.
 | Area | Contents |
 |---|---|
 | Menu bar | File (New, Open, Open sample, Save, Export PNG), Edit (Undo, Redo), Help (About) |
-| Top toolbar | New, Open, Save, Run/Stop, Reset, scan time (ms) |
+| Top toolbar | New, Open, Save, Run/Stop, Pause, Step (one scan), Reset, scan time (ms) |
 | Element bar (under the toolbar) | Icons to drag: NO contact, NC contact, coil, TON, CTU, branch, wire |
 | Centre | `LadderCanvas`: all rungs, scrollable. "Add rung" and "Delete rung" buttons below it |
 | Right | Lamp display (inputs, memory, outputs), tag table (name, type, initial value, value) and a watch list |

@@ -22,6 +22,8 @@ public sealed class MainForm : Form
     };
     private readonly ToolStrip _elements = ElementBar.Create();
     private readonly ToolStripButton _run = new("▶ Run");
+    private readonly ToolStripButton _pause = new("⏸ Pause") { Enabled = false };
+    private readonly ToolStripButton _stepScan = new("⏭ Step") { ToolTipText = "Run one scan, then pause" };
     private readonly NumericUpDown _scanMs = new() { Minimum = 10, Maximum = 1000, Value = 50, Width = 60 };
     private readonly ToolStripStatusLabel _status = new();
     private readonly System.Windows.Forms.Timer _timer = new();
@@ -161,8 +163,12 @@ public sealed class MainForm : Form
         strip.Items.Add(new ToolStripButton("Open", null, (_, _) => Open()));
         strip.Items.Add(new ToolStripButton("Save", null, (_, _) => Save()));
         strip.Items.Add(new ToolStripSeparator());
-        _run.Click += (_, _) => { if (_timer.Enabled) Stop(); else Run(); };
+        _run.Click += (_, _) => { if (IsRunning) Stop(); else Run(); };
         strip.Items.Add(_run);
+        _pause.Click += (_, _) => TogglePause();
+        strip.Items.Add(_pause);
+        _stepScan.Click += (_, _) => StepScan();
+        strip.Items.Add(_stepScan);
         strip.Items.Add(new ToolStripButton("Reset", null, (_, _) =>
         {
             _engine.Reset();
@@ -316,7 +322,7 @@ public sealed class MainForm : Form
 
     private void Step(Stack<string> from, Stack<string> to)
     {
-        if (_timer.Enabled || from.Count == 0) return;
+        if (IsRunning || from.Count == 0) return;
         to.Push(_snapshot);
         _snapshot = from.Pop();
         Show(ProjectIO.FromJson(_snapshot));
@@ -358,7 +364,7 @@ public sealed class MainForm : Form
 
     private void PasteRung()
     {
-        if (_timer.Enabled || _copiedRung is null) return;
+        if (IsRunning || _copiedRung is null) return;
         var rungs = _engine.Project.Rungs;
         int selected = _canvas.SelectedRung;
         rungs.Insert(selected < 0 ? rungs.Count : selected + 1, RungEditor.Duplicate(_engine.Project, _copiedRung));
@@ -368,7 +374,7 @@ public sealed class MainForm : Form
     private void EditComment()
     {
         int selected = _canvas.SelectedRung;
-        if (_timer.Enabled || selected < 0)
+        if (IsRunning || selected < 0)
         {
             ShowMessage("Stop the simulation and click a rung first.");
             return;
@@ -397,7 +403,7 @@ public sealed class MainForm : Form
 
     private void DeleteTag()
     {
-        if (_timer.Enabled || _tags.CurrentRow?.Tag is not Tag tag)
+        if (IsRunning || _tags.CurrentRow?.Tag is not Tag tag)
         {
             ShowMessage("Stop the simulation and click a tag in the table first.");
             return;
@@ -414,7 +420,7 @@ public sealed class MainForm : Form
 
     private void RenameTag()
     {
-        if (_timer.Enabled || _tags.CurrentRow?.Tag is not Tag tag)
+        if (IsRunning || _tags.CurrentRow?.Tag is not Tag tag)
         {
             ShowMessage("Stop the simulation and click a tag in the table first.");
             return;
@@ -426,7 +432,7 @@ public sealed class MainForm : Form
 
     private void EditCylinders()
     {
-        if (_timer.Enabled)
+        if (IsRunning)
         {
             ShowMessage("Stop the simulation before changing cylinders.");
             return;
@@ -524,6 +530,33 @@ public sealed class MainForm : Form
 
     // ----- Running -----
 
+    /// <summary>True from Run until Stop, including while paused.</summary>
+    public bool IsRunning => _canvas.Running;
+
+    public bool IsPaused => IsRunning && !_timer.Enabled;
+
+    public void TogglePause()
+    {
+        if (!IsRunning) return;
+        if (IsPaused)
+        {
+            _clock.Restart(); // time spent paused does not count
+            _timer.Start();
+        }
+        else _timer.Stop();
+        _pause.Text = IsPaused ? "▶ Resume" : "⏸ Pause";
+        RefreshValues();
+    }
+
+    /// <summary>Runs exactly one scan and stays paused. Starts the simulation first if needed.</summary>
+    public void StepScan()
+    {
+        if (!IsRunning) Run();
+        if (!IsRunning) return; // the program has errors
+        if (!IsPaused) TogglePause();
+        Advance((int)_scanMs.Value);
+    }
+
     private void Run()
     {
         var messages = Engine.Validate(_engine.Project);
@@ -536,6 +569,7 @@ public sealed class MainForm : Form
         _canvas.Running = true;
         foreach (var control in _editControls) control.Enabled = false;
         _run.Text = "■ Stop";
+        _pause.Enabled = true;
         _clock.Restart();
         _timer.Interval = (int)_scanMs.Value;
         _timer.Start();
@@ -547,12 +581,19 @@ public sealed class MainForm : Form
         _canvas.Running = false;
         foreach (var control in _editControls) control.Enabled = true;
         _run.Text = "▶ Run";
+        _pause.Enabled = false;
+        _pause.Text = "⏸ Pause";
     }
 
     private void Tick()
     {
         int elapsed = (int)_clock.ElapsedMilliseconds;
         _clock.Restart();
+        Advance(elapsed);
+    }
+
+    private void Advance(int elapsed)
+    {
         _engine.Scan(elapsed);
         _recorder.Record(_engine.Project, elapsed);
         _chart?.RefreshChart();
@@ -623,7 +664,7 @@ public sealed class MainForm : Form
         }
 
         var steps = _engine.Project.Tags.Where(t => t.Value && Regex.IsMatch(t.Name, @"^S\d+$")).Select(t => t.Name);
-        _status.Text = $"{(_timer.Enabled ? "Running" : "Stopped")}    Active steps: {string.Join(", ", steps)}";
+        _status.Text = $"{(IsPaused ? "Paused" : IsRunning ? "Running" : "Stopped")}    Active steps: {string.Join(", ", steps)}";
         _canvas.Invalidate();
         _io.Invalidate();
         _cylinders.Invalidate();

@@ -109,4 +109,19 @@ public class SampleAndWindowTests
                 picture.Save(Path.Combine(shots, Path.GetFileName(file) + ".png"), ImageFormat.Png);
         }
     }
+
+    [Fact]
+    public void Window_StepRunsOneScanAndStaysPaused()
+    {
+        using var form = new MainForm { StartPosition = FormStartPosition.Manual, Location = new Point(-4000, -4000) };
+        form.Show();
+        form.OpenFile(Samples().Single(f => f.Contains("Start-stop")), isSample: true);
+        form.StepScan();
+        Assert.True(form.IsRunning);
+        Assert.True(form.IsPaused);
+        form.TogglePause();
+        Assert.False(form.IsPaused);
+        form.TogglePause();
+        Assert.True(form.IsPaused);
+    }
 }

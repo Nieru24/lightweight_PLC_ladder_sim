@@ -13,7 +13,7 @@ STARTING
 
 TRY A SAMPLE
   1. File > Open sample, then pick one.
-  2. Press Run.
+  2. Press Run. Pause freezes it; Step runs one scan at a time.
   3. Click an input in the tag table (Value column), or click its contact.
      Powered wires turn green.
   Every input is a toggle: click once for on, click again for off.
