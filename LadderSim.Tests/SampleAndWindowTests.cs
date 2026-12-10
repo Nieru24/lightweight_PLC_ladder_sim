@@ -12,9 +12,20 @@ public class SampleAndWindowTests
     [Fact]
     public void AllSamples_LoadWithoutErrorsOrWarnings()
     {
-        Assert.Equal(4, Samples().Length);
+        Assert.Equal(5, Samples().Length);
         foreach (string file in Samples())
             Assert.Empty(Engine.Validate(ProjectIO.Load(file)));
+    }
+
+    [Fact]
+    public void AutoCylinderSample_CyclesAndLightsTheLamp()
+    {
+        var project = ProjectIO.Load(Samples().Single(f => f.Contains("Auto cylinder")));
+        var e = new Engine(project);
+        project.SetValue(project.FindTag("RUN")!, true);
+        for (int i = 0; i < 200; i++) e.Scan(50); // 10 seconds, about 2 s per stroke
+        Assert.True(e.Counters["C1"].Cv >= 3);
+        Assert.True(e.Read("THREE_DONE"));
     }
 
     [Fact]

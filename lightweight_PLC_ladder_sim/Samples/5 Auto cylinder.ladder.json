@@ -1,0 +1,36 @@
+{
+  "tags": [
+    { "name": "RUN", "type": "Input", "init": 0 },
+    { "name": "RESET_PB", "type": "Input", "init": 0 },
+    { "name": "CYL_EXT", "type": "Output", "init": 0 },
+    { "name": "CYL_IN", "type": "Input", "init": 0 },
+    { "name": "CYL_OUT", "type": "Input", "init": 0 },
+    { "name": "THREE_DONE", "type": "Output", "init": 0 }
+  ],
+  "cylinders": [
+    { "name": "CYL", "valve": "SingleSolenoid", "extendOutput": "CYL_EXT",
+      "retractedSensor": "CYL_IN", "extendedSensor": "CYL_OUT", "travelMs": 1000 }
+  ],
+  "rungs": [
+    { "comment": "Extend when retracted, until fully out",
+      "cells": [
+        { "r": 0, "c": 0, "type": "NO", "tag": "RUN" },
+        { "r": 0, "c": 1, "type": "NO", "tag": "CYL_IN" },
+        { "r": 0, "c": 2, "type": "NC", "tag": "CYL_OUT" },
+        { "r": 0, "c": 3, "type": "Coil", "tag": "CYL_EXT" },
+        { "r": 1, "c": 0, "type": "NO", "tag": "CYL_EXT" },
+        { "r": 1, "c": 1, "type": "Wire", "linkUp": true }
+      ] },
+    { "comment": "Count the strokes",
+      "cells": [
+        { "r": 0, "c": 0, "type": "RisingEdge", "tag": "CYL_OUT" },
+        { "r": 0, "c": 1, "type": "CTU", "tag": "C1", "pv": 10 },
+        { "r": 1, "c": 0, "type": "NO", "tag": "RESET_PB" }
+      ] },
+    { "comment": "Lamp after three strokes",
+      "cells": [
+        { "r": 0, "c": 0, "type": "Compare", "tag": "C1.CV", "op": ">=", "value": 3 },
+        { "r": 0, "c": 1, "type": "Coil", "tag": "THREE_DONE" }
+      ] }
+  ]
+}
