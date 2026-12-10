@@ -278,6 +278,29 @@ public class EngineTests
     }
 
     [Fact]
+    public void Compare_ReadsCounterValue_AndIsSaved()
+    {
+        var e = Make(CounterRung(),
+            Row(new Cell { Type = ElType.Compare, Tag = "C1.CV", Op = ">=", Limit = 2 }, Coil("TWO")));
+        void Pulse() { Set(e, "CU", true); e.Scan(50); Set(e, "CU", false); e.Scan(50); }
+        Pulse();
+        Assert.False(e.Read("TWO"));
+        Pulse();
+        Assert.True(e.Read("TWO"));
+        Assert.Empty(Engine.Validate(e.Project));
+
+        var loaded = ProjectIO.FromJson(ProjectIO.ToJson(e.Project)).Rungs[1].Grid[0, 0];
+        Assert.Equal((">=", 2), (loaded.Op, loaded.Limit));
+    }
+
+    [Fact]
+    public void Compare_UnknownValue_IsAnError()
+    {
+        var e = Make(Row(new Cell { Type = ElType.Compare, Tag = "C9.CV", Op = ">=" }, Coil("Y")));
+        Assert.True(Engine.HasErrors(Engine.Validate(e.Project)));
+    }
+
+    [Fact]
     public void Json_RoundTrips()
     {
         var project = Make(LatchRung(), CounterRung()).Project;

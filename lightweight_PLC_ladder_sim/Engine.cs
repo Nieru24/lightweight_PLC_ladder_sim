@@ -51,6 +51,29 @@ public sealed class Engine
         return Project.FindTag(name)?.Value ?? false;
     }
 
+    public static readonly string[] CompareOperators = { ">=", ">", "==", "!=", "<=", "<" };
+
+    /// <summary>A number for a compare block: C1.CV or T1.ET. Anything else reads as 0.</summary>
+    public int ReadNumber(string name)
+    {
+        if (name.EndsWith(".CV", StringComparison.Ordinal))
+            return _counters.TryGetValue(name[..^3], out var c) ? c.Cv : 0;
+        if (name.EndsWith(".ET", StringComparison.Ordinal))
+            return _timers.TryGetValue(name[..^3], out var t) ? t.EtMs : 0;
+        return 0;
+    }
+
+    private static bool Compare(int value, string op, int limit) => op switch
+    {
+        ">=" => value >= limit,
+        ">" => value > limit,
+        "==" => value == limit,
+        "!=" => value != limit,
+        "<=" => value <= limit,
+        "<" => value < limit,
+        _ => false,
+    };
+
     public void Scan(int elapsedMs)
     {
         // Rungs run top to bottom, so later rungs see earlier changes.
@@ -84,6 +107,9 @@ public sealed class Engine
                         break;
                     case ElType.NC:
                         output = input && !Read(cell.Tag);
+                        break;
+                    case ElType.Compare:
+                        output = input && Compare(ReadNumber(cell.Tag), cell.Op, cell.Limit);
                         break;
                     case ElType.RisingEdge:
                     case ElType.FallingEdge:
@@ -272,6 +298,16 @@ public sealed class Engine
                             break;
                     }
                 }
+        }
+
+        // Every compare block must point at a timer or counter that exists.
+        var cells = project.Rungs.SelectMany(r => r.Grid.Cast<Cell>()).ToList();
+        var numbers = cells.Where(x => x.Type.IsBlock())
+            .Select(x => x.Tag + (x.Type.IsTimer() ? ".ET" : ".CV")).ToHashSet();
+        foreach (var cell in cells.Where(x => x.Type == ElType.Compare && x.Tag.Length > 0))
+        {
+            if (!numbers.Contains(cell.Tag)) Error($"Compare: there is no timer or counter value called {cell.Tag}.");
+            if (!CompareOperators.Contains(cell.Op)) Error($"Compare {cell.Tag}: unknown operator.");
         }
 
         var sensors = new HashSet<string>();

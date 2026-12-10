@@ -36,6 +36,9 @@ public static class BooleanExport
                         case ElType.NC:
                             node[r, c + 1] = And(input, "!" + cell.Tag);
                             break;
+                        case ElType.Compare:
+                            node[r, c + 1] = And(input, $"({cell.Tag} {cell.Op} {cell.Limit})");
+                            break;
                         case ElType.RisingEdge:
                             node[r, c + 1] = And(input, $"P({cell.Tag})");
                             break;

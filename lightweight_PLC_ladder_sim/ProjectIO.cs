@@ -48,6 +48,9 @@ public static class ProjectIO
         public int Pt { get; set; }
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         public int Pv { get; set; }
+        public string? Op { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public int Value { get; set; }
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         public bool LinkUp { get; set; }
     }
@@ -89,6 +92,7 @@ public static class ProjectIO
                             R = r, C = c, Type = cell.Type,
                             Tag = cell.Tag.Length == 0 ? null : cell.Tag,
                             Pt = cell.PtMs, Pv = cell.Pv, LinkUp = cell.LinkUp,
+                            Op = cell.Op.Length == 0 ? null : cell.Op, Value = cell.Limit,
                         });
                     }
                 return new RungDto { Comment = rung.Comment, Cells = cells };
@@ -134,6 +138,7 @@ public static class ProjectIO
                 rung.Grid[c.R, c.C] = new Cell
                 {
                     Type = c.Type, Tag = c.Tag ?? "", PtMs = c.Pt, Pv = c.Pv, LinkUp = c.LinkUp,
+                    Op = c.Op ?? "", Limit = c.Value,
                 };
             }
             project.Rungs.Add(rung);

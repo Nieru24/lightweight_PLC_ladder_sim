@@ -4,7 +4,7 @@ using System.Drawing.Imaging;
 namespace LadderSim;
 
 /// <summary>Items in the element bar. Names other than Branch match <see cref="ElType"/>.</summary>
-public enum Tool { NO, NC, RisingEdge, FallingEdge, Coil, SetCoil, ResetCoil, TON, TOF, TP, CTU, CTD, Branch, Wire }
+public enum Tool { NO, NC, RisingEdge, FallingEdge, Coil, SetCoil, ResetCoil, TON, TOF, TP, CTU, CTD, Compare, Branch, Wire }
 
 /// <summary>Draws all rungs and handles selection and drag and drop.</summary>
 public sealed class LadderCanvas : ScrollableControl
@@ -200,6 +200,9 @@ public sealed class LadderCanvas : ScrollableControl
                     case ElType.FallingEdge:
                         DrawContact(g, cell, rect, mid, left, right);
                         break;
+                    case ElType.Compare:
+                        DrawCompare(g, cell, rect, mid, left, right);
+                        break;
                     case ElType.Coil:
                     case ElType.SetCoil:
                     case ElType.ResetCoil:
@@ -234,6 +237,24 @@ public sealed class LadderCanvas : ScrollableControl
         g.DrawLine(bars, b, mid - 11, b, mid + 11);
         if (cell.Type == ElType.NC) g.DrawLine(bars, a - 3, mid + 10, b + 3, mid - 10);
         DrawName(g, cell.Tag, rect);
+    }
+
+    private void DrawCompare(Graphics g, Cell cell, Rectangle rect, int mid, Pen left, Pen right)
+    {
+        var box = new Rectangle(rect.X + 14, mid - 11, CellW - 28, 22);
+        g.FillRectangle(Brushes.WhiteSmoke, box);
+        g.DrawRectangle(Pens.Black, box);
+        g.DrawLine(left, rect.Left, mid, box.Left, mid);
+        g.DrawLine(right, box.Right, mid, rect.Right, mid);
+        DrawName(g, cell.Tag, rect);
+        using var centre = new StringFormat
+        {
+            Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center,
+            FormatFlags = StringFormatFlags.NoWrap,
+        };
+        g.DrawString($"{cell.Op} {cell.Limit}", _font, Brushes.Black, box, centre);
+        g.DrawString($"now {_engine!.ReadNumber(cell.Tag)}", _font, Brushes.DimGray,
+            new RectangleF(rect.X, mid + 13, rect.Width, 15), centre);
     }
 
     private void DrawCoil(Graphics g, Cell cell, Rectangle rect, int mid, Pen left)
@@ -413,6 +434,7 @@ public sealed class LadderCanvas : ScrollableControl
             var cell = new Cell { Type = ToElement(tool) };
             if (cell.Type.IsTimer()) { cell.Tag = RungEditor.NextInstanceName(project, "T"); cell.PtMs = 1000; }
             if (cell.Type.IsCounter()) { cell.Tag = RungEditor.NextInstanceName(project, "C"); cell.Pv = 3; }
+            if (cell.Type == ElType.Compare) cell.Op = ">=";
             changed = RungEditor.Place(rung, hit.Row, hit.Col, cell);
             if (changed && tool is not Tool.Wire) added = rung.Grid[hit.Row, hit.Col];
         }
@@ -431,7 +453,7 @@ public sealed class LadderCanvas : ScrollableControl
         Focus();
         NotifyEdited();
         // Ask for a tag right after dropping a new contact or coil.
-        if (added is not null && (added.Type.IsContact() || added.Type.IsCoil()))
+        if (added is not null && (added.Type.IsContact() || added.Type.IsCoil() || added.Type == ElType.Compare))
             BeginInvoke(() => CellEditRequested?.Invoke(added));
     }
 

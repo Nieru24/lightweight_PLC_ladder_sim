@@ -37,6 +37,7 @@ Not a goal: matching Siemens exactly, real hardware, networking, HMI.
 | TP timer | a rising IN gives Q for exactly PT |
 | CTU counter | Inputs CU (count up) and R (reset), preset PV. Adds 1 to CV on each **rising edge** of CU (off to on). Q = 1 when CV >= PV. R = 1 sets CV back to 0 |
 | CTD counter | Inputs CD (count down) and LD (load). LD = 1 sets CV to PV. Each rising edge of CD takes 1 off, stopping at 0. Q = 1 when CV <= 0 |
+| Compare | passes power when `C1.CV` or `T1.ET` compares true (`>=` `>` `==` `!=` `<=` `<`) with a number. Saved as `"op"` and `"value"` |
 | Branch | parallel path: opens below an element and closes back on the rung |
 
 Optional later: CTD/CTUD counters, set/reset coils, edge contacts (P/N), compare blocks.

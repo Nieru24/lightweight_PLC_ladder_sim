@@ -34,6 +34,8 @@ DRAW YOUR OWN
     TP gives one pulse of fixed length.
   - Counters: CTU counts up (R resets). CTD counts down (LD loads the preset);
     its output is on when the count reaches 0.
+  - Compare block: passes power when a counter value (C1.CV) or timer time (T1.ET,
+    in ms) matches, for example C1.CV >= 3.
   - Set coil (S) switches a bit on and leaves it on. Reset coil (R) switches it off.
   - Double-click an element to set its tag, timer time or counter preset.
   - Drag to move. Ctrl+drag to copy.

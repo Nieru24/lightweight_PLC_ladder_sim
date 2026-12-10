@@ -2,7 +2,7 @@ namespace LadderSim;
 
 // Plain data. No UI code here, so the engine can be tested on its own.
 
-public enum ElType { None, NO, NC, Coil, TON, CTU, Wire, SetCoil, ResetCoil, RisingEdge, FallingEdge, TOF, TP, CTD }
+public enum ElType { None, NO, NC, Coil, TON, CTU, Wire, SetCoil, ResetCoil, RisingEdge, FallingEdge, TOF, TP, CTD, Compare }
 
 public static class ElTypes
 {
@@ -24,6 +24,9 @@ public sealed class Cell
     public string Tag { get; set; } = "";
     public int PtMs { get; set; }
     public int Pv { get; set; }
+    /// <summary>Compare block: the operator, and the number it compares against.</summary>
+    public string Op { get; set; } = "";
+    public int Limit { get; set; }
     /// <summary>Vertical link at the right edge of this cell, joining it to the row above.</summary>
     public bool LinkUp { get; set; }
 

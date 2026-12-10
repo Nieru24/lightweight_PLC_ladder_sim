@@ -88,6 +88,12 @@ internal static class ElementBar
                        { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
                     g.DrawString(tool.ToString(), font, Brushes.Black, new RectangleF(0, 3, 32, 17), centre);
                 break;
+            case Tool.Compare:
+                g.DrawRectangle(pen, 2, 3, 28, 16);
+                using (var middle = new StringFormat
+                       { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
+                    g.DrawString(">=", font, Brushes.Black, new RectangleF(0, 3, 32, 17), middle);
+                break;
             case Tool.Branch:
                 g.DrawLine(pen, 2, 6, 30, 6);
                 g.DrawLines(pen, new[] { new Point(8, 6), new Point(8, 17), new Point(24, 17), new Point(24, 6) });
