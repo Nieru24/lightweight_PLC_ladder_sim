@@ -301,6 +301,19 @@ public class EngineTests
     }
 
     [Fact]
+    public void RemoveTag_OnlyWhenUnused()
+    {
+        var project = Make(LatchRung()).Project;
+        project.Tags.Add(new Tag { Name = "SPARE", Type = TagType.Input });
+        project.SetOpposite(project.FindTag("SPARE")!, project.FindTag("STOP_PB")!);
+
+        Assert.False(project.RemoveTag(project.FindTag("START_PB")!));
+        Assert.True(project.RemoveTag(project.FindTag("SPARE")!));
+        Assert.True(project.FindTag("SPARE") is null);
+        Assert.Equal("", project.FindTag("STOP_PB")!.Opposite);
+    }
+
+    [Fact]
     public void Json_RoundTrips()
     {
         var project = Make(LatchRung(), CounterRung()).Project;

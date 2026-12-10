@@ -231,6 +231,13 @@ public sealed class MainForm : Form
         };
         var tagMenu = new ContextMenuStrip();
         tagMenu.Items.Add("Rename...", null, (_, _) => RenameTag());
+        tagMenu.Items.Add("Delete", null, (_, _) => DeleteTag());
+        _tags.KeyDown += (_, e) =>
+        {
+            if (e.KeyCode != Keys.Delete) return;
+            e.Handled = true;
+            BeginInvoke(DeleteTag); // the grid cannot be rebuilt inside its own event
+        };
         _tags.CellMouseDown += (_, e) =>
         {
             if (e.Button == MouseButtons.Right && e.RowIndex >= 0)
@@ -383,6 +390,23 @@ public sealed class MainForm : Form
         dialog.Controls.AddRange(new Control[] { box, ok });
         dialog.AcceptButton = ok;
         return dialog.ShowDialog(this) == DialogResult.OK ? box.Text.Trim() : null;
+    }
+
+    private void DeleteTag()
+    {
+        if (_timer.Enabled || _tags.CurrentRow?.Tag is not Tag tag)
+        {
+            ShowMessage("Stop the simulation and click a tag in the table first.");
+            return;
+        }
+        var usages = _engine.Project.UsagesOf(tag.Name);
+        if (usages.Count > 0)
+        {
+            MessageBox.Show(this,
+                $"{tag.Name} is still used in {string.Join(", ", usages)}.\nRemove it there first.", AppName);
+            return;
+        }
+        if (_engine.Project.RemoveTag(tag)) CommitEdit();
     }
 
     private void RenameTag()

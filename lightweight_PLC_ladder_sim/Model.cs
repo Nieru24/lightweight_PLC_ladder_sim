@@ -150,6 +150,28 @@ public sealed class Project
         return null;
     }
 
+    /// <summary>Where a tag is used, such as "network 2" or "cylinder CYL1". Empty if nowhere.</summary>
+    public List<string> UsagesOf(string name)
+    {
+        var usages = new List<string>();
+        for (int i = 0; i < Rungs.Count; i++)
+            if (Rungs[i].Grid.Cast<Cell>().Any(c => (c.Type.IsContact() || c.Type.IsCoil()) && c.Tag == name))
+                usages.Add($"network {i + 1}");
+        foreach (var c in Cylinders)
+            if (c.ExtendOutput == name || (c.HasTwoSolenoids && c.RetractOutput == name)
+                || c.RetractedSensor == name || c.ExtendedSensor == name)
+                usages.Add($"cylinder {c.Name}");
+        return usages;
+    }
+
+    /// <summary>Deletes a tag that nothing uses. Returns false if it is still in use.</summary>
+    public bool RemoveTag(Tag tag)
+    {
+        if (UsagesOf(tag.Name).Count > 0) return false;
+        SetOpposite(tag, null);
+        return Tags.Remove(tag);
+    }
+
     /// <summary>Sets a value. Turning a tag on turns its opposite off. Both may be off.</summary>
     public void SetValue(Tag tag, bool value)
     {

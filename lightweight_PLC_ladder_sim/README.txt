@@ -44,6 +44,8 @@ DRAW YOUR OWN
   - New tags are Memory. Change the Type to Input in the tag table so you can
     click its contact while running.
   - Right-click a tag in the table (or press F2) to rename it everywhere.
+  - To delete a tag, click it and press Delete (or right-click > Delete).
+    A tag still used by the ladder or a cylinder cannot be deleted.
   - Editing is locked while running. Press Stop first.
 
 CYLINDERS
