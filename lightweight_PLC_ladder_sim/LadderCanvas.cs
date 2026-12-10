@@ -13,6 +13,7 @@ public sealed class LadderCanvas : ScrollableControl
 
     private sealed record Hit(int Rung, int Row, int Col);
     private sealed record Moving(Hit From);
+    private sealed record MovingRung(int From);
 
     private Engine? _engine;
     private Hit? _selected;
@@ -20,6 +21,8 @@ public sealed class LadderCanvas : ScrollableControl
     private object? _dragData;
     private Point _mouseDownAt;
     private Hit? _mouseDownHit;
+    private int _headerDown = -1; // rung whose title line was pressed
+    private int _insertAt = -1;   // where a dragged rung would land
 
     private readonly Font _font = new("Segoe UI", 8.5f);
     private readonly Font _bold = new("Segoe UI", 9f, FontStyle.Bold);
@@ -146,9 +149,17 @@ public sealed class LadderCanvas : ScrollableControl
         int top = TopMargin;
         for (int i = 0; i < _engine.Project.Rungs.Count; i++)
         {
+            if (interactive && _insertAt == i) DrawInsertLine(g, top);
             DrawRung(g, i, top, interactive);
             top += RungHeight(_engine.Project.Rungs[i]);
         }
+        if (interactive && _insertAt == _engine.Project.Rungs.Count) DrawInsertLine(g, top);
+    }
+
+    private static void DrawInsertLine(Graphics g, int y)
+    {
+        using var pen = new Pen(Color.DodgerBlue, 4);
+        g.DrawLine(pen, LeftMargin, y - 3, LeftMargin + Rung.Cols * CellW, y - 3);
     }
 
     private void DrawRung(Graphics g, int index, int top, bool interactive)
@@ -338,12 +349,15 @@ public sealed class LadderCanvas : ScrollableControl
         Focus();
         if (e.Button != MouseButtons.Left) return;
         var hit = HitTest(e.Location);
+        // The title line of a rung selects the whole rung, and dragging it moves the rung.
+        _headerDown = HeaderAt(e.Location);
+        if (_headerDown >= 0) hit = new Hit(_headerDown, 0, 0);
         _selected = hit;
         _mouseDownAt = e.Location;
         _mouseDownHit = hit;
         ValuesChanged?.Invoke(); // the status bar explains the selected coil
         Invalidate();
-        if (hit is null || !Running) return;
+        if (hit is null || _headerDown >= 0 || !Running) return;
 
         var cell = CellAt(hit);
         if (!cell.Type.IsContact()) return;
@@ -362,10 +376,17 @@ public sealed class LadderCanvas : ScrollableControl
     protected override void OnMouseMove(MouseEventArgs e)
     {
         base.OnMouseMove(e);
+        Cursor = !Running && HeaderAt(e.Location) >= 0 ? Cursors.SizeNS : Cursors.Default;
         if (Running || e.Button != MouseButtons.Left || _mouseDownHit is not { } from) return;
         var drag = SystemInformation.DragSize;
         if (Math.Abs(e.X - _mouseDownAt.X) < drag.Width && Math.Abs(e.Y - _mouseDownAt.Y) < drag.Height) return;
         _mouseDownHit = null;
+        if (_headerDown >= 0)
+        {
+            DoDragDrop(new MovingRung(_headerDown), DragDropEffects.Move);
+            EndDrag();
+            return;
+        }
         if (!CellAt(from).IsElement) return;
         DoDragDrop(new Moving(from), DragDropEffects.Move | DragDropEffects.Copy);
         EndDrag();
@@ -413,6 +434,13 @@ public sealed class LadderCanvas : ScrollableControl
     protected override void OnDragOver(DragEventArgs e)
     {
         base.OnDragOver(e);
+        if (!Running && _engine is not null && e.Data?.GetData(typeof(MovingRung)) is MovingRung)
+        {
+            _insertAt = InsertIndex(PointToClient(new Point(e.X, e.Y)));
+            e.Effect = DragDropEffects.Move;
+            Invalidate();
+            return;
+        }
         _dragData = Running || _engine is null ? null : DragPayload(e);
         _dropTarget = HitTest(PointToClient(new Point(e.X, e.Y)));
         bool ok = _dragData is not null && _dropTarget is not null && CanDrop(_dropTarget);
@@ -430,6 +458,16 @@ public sealed class LadderCanvas : ScrollableControl
     protected override void OnDragDrop(DragEventArgs e)
     {
         base.OnDragDrop(e);
+        if (e.Data?.GetData(typeof(MovingRung)) is MovingRung moved)
+        {
+            int at = InsertIndex(PointToClient(new Point(e.X, e.Y)));
+            EndDrag();
+            if (Running || _engine is null || !RungEditor.MoveRung(_engine.Project, moved.From, at)) return;
+            _selected = new Hit(at > moved.From ? at - 1 : at, 0, 0);
+            Focus();
+            NotifyEdited();
+            return;
+        }
         var data = DragPayload(e);
         var hit = HitTest(PointToClient(new Point(e.X, e.Y)));
         EndDrag();
@@ -479,7 +517,36 @@ public sealed class LadderCanvas : ScrollableControl
     {
         _dragData = null;
         _dropTarget = null;
+        _insertAt = -1;
         Invalidate();
+    }
+
+    /// <summary>The rung whose title line is under the mouse, or -1.</summary>
+    private int HeaderAt(Point client)
+    {
+        if (_engine is null) return -1;
+        float y = (client.Y - AutoScrollPosition.Y) / Zoom;
+        int top = TopMargin;
+        for (int i = 0; i < _engine.Project.Rungs.Count; i++)
+        {
+            if (y >= top && y < top + HeaderH) return i;
+            top += RungHeight(_engine.Project.Rungs[i]);
+        }
+        return -1;
+    }
+
+    /// <summary>Where a dragged rung would land: before the first rung whose middle is below the mouse.</summary>
+    private int InsertIndex(Point client)
+    {
+        float y = (client.Y - AutoScrollPosition.Y) / Zoom;
+        int top = TopMargin;
+        for (int i = 0; i < _engine!.Project.Rungs.Count; i++)
+        {
+            int h = RungHeight(_engine.Project.Rungs[i]);
+            if (y < top + h / 2) return i;
+            top += h;
+        }
+        return _engine.Project.Rungs.Count;
     }
 
     private void NotifyEdited()

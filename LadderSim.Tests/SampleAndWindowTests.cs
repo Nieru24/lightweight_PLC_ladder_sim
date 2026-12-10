@@ -141,4 +141,23 @@ public class SampleAndWindowTests
         foreach (var (r, c) in blockers) Assert.True(e.PowerOf(rung)![r, c]);
         Assert.True(Explain.Coil(e, rung, row, col)!.Contains("must be"));
     }
+
+    [Theory]
+    [InlineData(0, 3, "BCA")]
+    [InlineData(2, 0, "CAB")]
+    [InlineData(0, 2, "BAC")]
+    [InlineData(1, 1, "ABC")]
+    [InlineData(1, 2, "ABC")]
+    public void MoveRung_ReordersRungs(int from, int insertAt, string expected)
+    {
+        var project = new Project();
+        foreach (string name in new[] { "A", "B", "C" })
+        {
+            var rung = Rung.Blank();
+            rung.Comment = name;
+            project.Rungs.Add(rung);
+        }
+        RungEditor.MoveRung(project, from, insertAt);
+        Assert.Equal(expected, string.Concat(project.Rungs.Select(r => r.Comment)));
+    }
 }

@@ -42,6 +42,7 @@ DRAW YOUR OWN
   - Set coil (S) switches a bit on and leaves it on. Reset coil (R) switches it off.
   - Double-click an element to set its tag, timer time or counter preset.
   - Drag to move. Ctrl+drag to copy.
+  - Drag a rung by its "Network" title line to move it up or down.
   - Click a rung, Ctrl+C, then Ctrl+V pastes a copy below the selected rung.
   - Delete key: first press leaves a wire, second press removes the wire.
   - New tags are Memory. Change the Type to Input in the tag table so you can

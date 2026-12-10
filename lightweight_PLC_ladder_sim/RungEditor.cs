@@ -107,6 +107,18 @@ public static class RungEditor
         return prefix + n;
     }
 
+    /// <summary>Moves a rung so it sits before position <paramref name="insertAt"/> (0 to Count).</summary>
+    public static bool MoveRung(Project project, int from, int insertAt)
+    {
+        var rungs = project.Rungs;
+        if (from < 0 || from >= rungs.Count || insertAt < 0 || insertAt > rungs.Count) return false;
+        if (insertAt == from || insertAt == from + 1) return false; // already there
+        var rung = rungs[from];
+        rungs.RemoveAt(from);
+        rungs.Insert(insertAt > from ? insertAt - 1 : insertAt, rung);
+        return true;
+    }
+
     /// <summary>
     /// A copy of a rung for pasting into the project. Timers and counters get new names, and
     /// references to them inside the copy (such as T1.Q) follow.
