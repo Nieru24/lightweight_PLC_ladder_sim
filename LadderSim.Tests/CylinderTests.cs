@@ -61,6 +61,18 @@ public class CylinderTests
     }
 
     [Fact]
+    public void RemovingACylinder_RemovesItsTags_ButKeepsOnesTheLadderUses()
+    {
+        var (e, _) = Make(ValveType.DoubleSolenoid);
+        var rung = Rung.Blank();
+        rung.Grid[0, 0] = new Cell { Type = ElType.NO, Tag = "OUT" };
+        e.Project.Rungs.Add(rung);
+
+        e.Project.ReplaceCylinders(new List<Cylinder>());
+        Assert.Equal("OUT", string.Join(",", e.Project.Tags.Select(t => t.Name)));
+    }
+
+    [Fact]
     public void SensorsCannotBeClicked_AndCylindersAreSaved()
     {
         var (e, _) = Make(ValveType.DoubleSolenoid);

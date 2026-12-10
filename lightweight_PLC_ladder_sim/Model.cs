@@ -172,6 +172,22 @@ public sealed class Project
         return Tags.Remove(tag);
     }
 
+    /// <summary>
+    /// Swaps in a new list of cylinders. Tags that only the old ones used are deleted;
+    /// tags the ladder or a remaining cylinder uses are kept.
+    /// </summary>
+    public void ReplaceCylinders(IEnumerable<Cylinder> cylinders)
+    {
+        var old = Cylinders
+            .SelectMany(c => new[] { c.ExtendOutput, c.RetractOutput, c.RetractedSensor, c.ExtendedSensor })
+            .Where(n => n.Length > 0).Distinct().ToList();
+        var replacement = cylinders.ToList();
+        Cylinders.Clear();
+        Cylinders.AddRange(replacement);
+        foreach (string name in old)
+            if (FindTag(name) is { } tag) RemoveTag(tag); // does nothing if still used
+    }
+
     /// <summary>Sets a value. Turning a tag on turns its opposite off. Both may be off.</summary>
     public void SetValue(Tag tag, bool value)
     {

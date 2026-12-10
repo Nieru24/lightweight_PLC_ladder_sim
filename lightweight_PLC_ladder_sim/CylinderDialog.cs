@@ -100,9 +100,7 @@ internal sealed class CylinderDialog : Form
         using var dialog = new CylinderDialog(project.Cylinders);
         if (dialog.ShowDialog(owner) != DialogResult.OK) return false;
         dialog._grid.EndEdit();
-        var result = dialog.Result();
-        project.Cylinders.Clear();
-        project.Cylinders.AddRange(result);
+        project.ReplaceCylinders(dialog.Result());
         return true;
     }
 }
