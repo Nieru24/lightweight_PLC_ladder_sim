@@ -1,0 +1,179 @@
+{
+  "tags": [
+    { "name": "START_PB", "type": "Input", "init": 0 },
+    { "name": "STOP_PB", "type": "Input", "init": 0 },
+    { "name": "RETR_CYL", "type": "Input", "init": 0 },
+    { "name": "EXT_CYL", "type": "Input", "init": 0 },
+    { "name": "RETR_PUSH", "type": "Input", "init": 1, "opposite": "EXT_PUSH" },
+    { "name": "EXT_PUSH", "type": "Input", "init": 0, "opposite": "RETR_PUSH" },
+    { "name": "START_LATCH", "type": "Memory", "init": 0 },
+    { "name": "S0", "type": "Memory", "init": 0 },
+    { "name": "S1", "type": "Memory", "init": 0 },
+    { "name": "S2", "type": "Memory", "init": 0 },
+    { "name": "S3", "type": "Memory", "init": 0 },
+    { "name": "S4", "type": "Memory", "init": 0 },
+    { "name": "S5", "type": "Memory", "init": 0 },
+    { "name": "S6", "type": "Memory", "init": 0 },
+    { "name": "S7", "type": "Memory", "init": 0 },
+    { "name": "MAGNET", "type": "Output", "init": 0 },
+    { "name": "FEED_CYLINDER", "type": "Output", "init": 0 }
+  ],
+  "cylinders": [
+    { "name": "FEED", "valve": "SingleSolenoid", "extendOutput": "FEED_CYLINDER",
+      "retractedSensor": "RETR_CYL", "extendedSensor": "EXT_CYL", "travelMs": 800 },
+    { "name": "MAGNET", "valve": "OnOffSolenoid", "extendOutput": "MAGNET" }
+  ],
+  "rungs": [
+    { "comment": "Start / stop",
+      "cells": [
+        { "r": 0, "c": 0, "type": "NO", "tag": "START_PB" },
+        { "r": 0, "c": 1, "type": "NC", "tag": "STOP_PB" },
+        { "r": 0, "c": 2, "type": "Coil", "tag": "START_LATCH" },
+        { "r": 1, "c": 0, "type": "NO", "tag": "START_LATCH", "linkUp": true }
+      ] },
+    { "comment": "S0: idle, no step active",
+      "cells": [
+        { "r": 0, "c": 0, "type": "NC", "tag": "S1" },
+        { "r": 0, "c": 1, "type": "NC", "tag": "S2" },
+        { "r": 0, "c": 2, "type": "NC", "tag": "S3" },
+        { "r": 0, "c": 3, "type": "NC", "tag": "S4" },
+        { "r": 0, "c": 4, "type": "NC", "tag": "S5" },
+        { "r": 0, "c": 5, "type": "NC", "tag": "S6" },
+        { "r": 0, "c": 6, "type": "NC", "tag": "S7" },
+        { "r": 0, "c": 7, "type": "Coil", "tag": "S0" }
+      ] },
+    { "comment": "S1: magnet on (pusher going out)",
+      "cells": [
+        { "r": 0, "c": 0, "type": "NO", "tag": "S0" },
+        { "r": 0, "c": 1, "type": "NO", "tag": "START_LATCH" },
+        { "r": 0, "c": 2, "type": "NO", "tag": "RETR_CYL" },
+        { "r": 0, "c": 3, "type": "NO", "tag": "RETR_PUSH" },
+        { "r": 0, "c": 4, "type": "NC", "tag": "S2" },
+        { "r": 0, "c": 5, "type": "NO", "tag": "START_LATCH" },
+        { "r": 0, "c": 6, "type": "Coil", "tag": "S1" },
+        { "r": 1, "c": 0, "type": "NO", "tag": "S4" },
+        { "r": 1, "c": 1, "type": "NO", "tag": "RETR_CYL" },
+        { "r": 1, "c": 2, "type": "NC", "tag": "EXT_PUSH" },
+        { "r": 1, "c": 3, "type": "Wire", "linkUp": true },
+        { "r": 2, "c": 0, "type": "NO", "tag": "S7" },
+        { "r": 2, "c": 1, "type": "NO", "tag": "T5.Q" },
+        { "r": 2, "c": 2, "type": "NO", "tag": "RETR_PUSH" },
+        { "r": 2, "c": 3, "type": "Wire", "linkUp": true },
+        { "r": 3, "c": 0, "type": "NO", "tag": "S1" },
+        { "r": 3, "c": 1, "type": "Wire" },
+        { "r": 3, "c": 2, "type": "Wire" },
+        { "r": 3, "c": 3, "type": "Wire", "linkUp": true }
+      ] },
+    { "comment": "S2: magnet on, feed extends",
+      "cells": [
+        { "r": 0, "c": 0, "type": "NO", "tag": "S1" },
+        { "r": 0, "c": 1, "type": "NO", "tag": "T1.Q" },
+        { "r": 0, "c": 2, "type": "NC", "tag": "S3" },
+        { "r": 0, "c": 3, "type": "NO", "tag": "START_LATCH" },
+        { "r": 0, "c": 4, "type": "Coil", "tag": "S2" },
+        { "r": 1, "c": 0, "type": "NO", "tag": "S2" },
+        { "r": 1, "c": 1, "type": "Wire", "linkUp": true }
+      ] },
+    { "comment": "S3: feed out, magnet off",
+      "cells": [
+        { "r": 0, "c": 0, "type": "NO", "tag": "S2" },
+        { "r": 0, "c": 1, "type": "NO", "tag": "EXT_CYL" },
+        { "r": 0, "c": 2, "type": "NC", "tag": "S4" },
+        { "r": 0, "c": 3, "type": "NO", "tag": "START_LATCH" },
+        { "r": 0, "c": 4, "type": "Coil", "tag": "S3" },
+        { "r": 1, "c": 0, "type": "NO", "tag": "S3" },
+        { "r": 1, "c": 1, "type": "Wire", "linkUp": true }
+      ] },
+    { "comment": "S4: feed retracts, magnet off",
+      "cells": [
+        { "r": 0, "c": 0, "type": "NO", "tag": "S3" },
+        { "r": 0, "c": 1, "type": "NO", "tag": "T2.Q" },
+        { "r": 0, "c": 2, "type": "NC", "tag": "S1" },
+        { "r": 0, "c": 3, "type": "NC", "tag": "S5" },
+        { "r": 0, "c": 4, "type": "NO", "tag": "START_LATCH" },
+        { "r": 0, "c": 5, "type": "Coil", "tag": "S4" },
+        { "r": 1, "c": 0, "type": "NO", "tag": "S4" },
+        { "r": 1, "c": 1, "type": "Wire", "linkUp": true }
+      ] },
+    { "comment": "S5: reverse phase, feed extends first",
+      "cells": [
+        { "r": 0, "c": 0, "type": "NO", "tag": "S4" },
+        { "r": 0, "c": 1, "type": "NO", "tag": "RETR_CYL" },
+        { "r": 0, "c": 2, "type": "NO", "tag": "EXT_PUSH" },
+        { "r": 0, "c": 3, "type": "NC", "tag": "S6" },
+        { "r": 0, "c": 4, "type": "NO", "tag": "START_LATCH" },
+        { "r": 0, "c": 5, "type": "Coil", "tag": "S5" },
+        { "r": 1, "c": 0, "type": "NO", "tag": "S7" },
+        { "r": 1, "c": 1, "type": "NO", "tag": "T5.Q" },
+        { "r": 1, "c": 2, "type": "NC", "tag": "RETR_PUSH", "linkUp": true },
+        { "r": 2, "c": 0, "type": "NO", "tag": "S5" },
+        { "r": 2, "c": 1, "type": "Wire" },
+        { "r": 2, "c": 2, "type": "Wire", "linkUp": true }
+      ] },
+    { "comment": "S6: magnet on, feed still out",
+      "cells": [
+        { "r": 0, "c": 0, "type": "NO", "tag": "S5" },
+        { "r": 0, "c": 1, "type": "NO", "tag": "T3.Q" },
+        { "r": 0, "c": 2, "type": "NO", "tag": "EXT_CYL" },
+        { "r": 0, "c": 3, "type": "NC", "tag": "S7" },
+        { "r": 0, "c": 4, "type": "NO", "tag": "START_LATCH" },
+        { "r": 0, "c": 5, "type": "Coil", "tag": "S6" },
+        { "r": 1, "c": 0, "type": "NO", "tag": "S6" },
+        { "r": 1, "c": 1, "type": "Wire" },
+        { "r": 1, "c": 2, "type": "Wire", "linkUp": true }
+      ] },
+    { "comment": "S7: feed retracts with magnet on",
+      "cells": [
+        { "r": 0, "c": 0, "type": "NO", "tag": "S6" },
+        { "r": 0, "c": 1, "type": "NO", "tag": "T4.Q" },
+        { "r": 0, "c": 2, "type": "NC", "tag": "S5" },
+        { "r": 0, "c": 3, "type": "NC", "tag": "S1" },
+        { "r": 0, "c": 4, "type": "NO", "tag": "START_LATCH" },
+        { "r": 0, "c": 5, "type": "Coil", "tag": "S7" },
+        { "r": 1, "c": 0, "type": "NO", "tag": "S7" },
+        { "r": 1, "c": 1, "type": "Wire", "linkUp": true }
+      ] },
+    { "comment": "Wait in S1",
+      "cells": [
+        { "r": 0, "c": 0, "type": "NO", "tag": "S1" },
+        { "r": 0, "c": 1, "type": "TON", "tag": "T1", "pt": 1500 }
+      ] },
+    { "comment": "Wait in S3",
+      "cells": [
+        { "r": 0, "c": 0, "type": "NO", "tag": "S3" },
+        { "r": 0, "c": 1, "type": "TON", "tag": "T2", "pt": 1500 }
+      ] },
+    { "comment": "Wait in S5",
+      "cells": [
+        { "r": 0, "c": 0, "type": "NO", "tag": "S5" },
+        { "r": 0, "c": 1, "type": "TON", "tag": "T3", "pt": 1500 }
+      ] },
+    { "comment": "Wait in S6",
+      "cells": [
+        { "r": 0, "c": 0, "type": "NO", "tag": "S6" },
+        { "r": 0, "c": 1, "type": "TON", "tag": "T4", "pt": 1500 }
+      ] },
+    { "comment": "Wait in S7 once the feed is back",
+      "cells": [
+        { "r": 0, "c": 0, "type": "NO", "tag": "S7" },
+        { "r": 0, "c": 1, "type": "NO", "tag": "RETR_CYL" },
+        { "r": 0, "c": 2, "type": "TON", "tag": "T5", "pt": 1500 }
+      ] },
+    { "comment": "Magnet",
+      "cells": [
+        { "r": 0, "c": 0, "type": "NO", "tag": "S1" },
+        { "r": 0, "c": 1, "type": "Coil", "tag": "MAGNET" },
+        { "r": 1, "c": 0, "type": "NO", "tag": "S2", "linkUp": true },
+        { "r": 2, "c": 0, "type": "NO", "tag": "S6", "linkUp": true },
+        { "r": 3, "c": 0, "type": "NO", "tag": "S7", "linkUp": true }
+      ] },
+    { "comment": "Feed cylinder",
+      "cells": [
+        { "r": 0, "c": 0, "type": "NO", "tag": "S2" },
+        { "r": 0, "c": 1, "type": "Coil", "tag": "FEED_CYLINDER" },
+        { "r": 1, "c": 0, "type": "NO", "tag": "S3", "linkUp": true },
+        { "r": 2, "c": 0, "type": "NO", "tag": "S5", "linkUp": true },
+        { "r": 3, "c": 0, "type": "NO", "tag": "S6", "linkUp": true }
+      ] }
+  ]
+}

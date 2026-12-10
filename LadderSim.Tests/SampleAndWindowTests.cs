@@ -12,7 +12,7 @@ public class SampleAndWindowTests
     [Fact]
     public void AllSamples_LoadWithoutErrorsOrWarnings()
     {
-        Assert.Equal(11, Samples().Length);
+        Assert.Equal(12, Samples().Length);
         foreach (string file in Samples())
             Assert.Empty(Engine.Validate(ProjectIO.Load(file)));
     }
@@ -26,6 +26,54 @@ public class SampleAndWindowTests
         for (int i = 0; i < 200; i++) e.Scan(50); // 10 seconds, about 2 s per stroke
         Assert.True(e.Counters["C1"].Cv >= 3);
         Assert.True(e.Read("THREE_DONE"));
+    }
+
+    /// <summary>Follows the written procedure of Experiment 3, both phases and back again.</summary>
+    [Fact]
+    public void PusherSample_FollowsTheProcedure()
+    {
+        var project = ProjectIO.Load(Samples().Single(f => f.Contains("pusher")));
+        var e = new Engine(project);
+        var seen = new List<string>();
+        void RunUntil(string step)
+        {
+            for (int i = 0; i < 400; i++)
+            {
+                e.Scan(50);
+                var active = Enumerable.Range(1, 7).Select(n => $"S{n}").Where(e.Read).ToList();
+                // Between two steps both can be on for one scan; record settled states only.
+                if (active.Count == 1 && (seen.Count == 0 || seen[^1] != Describe(active[0])))
+                    seen.Add(Describe(active[0]));
+                if (active.Count == 1 && active[0] == step) return;
+            }
+            throw new Exception($"never reached {step}; saw {string.Join(" ", seen)}");
+        }
+        string Describe(string s) => s;
+        string Outputs() => $"magnet {(e.Read("MAGNET") ? 1 : 0)}, feed {(e.Read("FEED_CYLINDER") ? 1 : 0)}";
+
+        project.SetValue(project.FindTag("START_PB")!, true);
+        RunUntil("S1"); e.Scan(50);
+        Assert.Equal("magnet 1, feed 0", Outputs());
+        RunUntil("S2"); e.Scan(50);
+        Assert.Equal("magnet 1, feed 1", Outputs());
+        RunUntil("S3"); e.Scan(50);
+        Assert.Equal("magnet 0, feed 1", Outputs());
+        RunUntil("S4"); e.Scan(50);
+        Assert.Equal("magnet 0, feed 0", Outputs());
+        RunUntil("S1"); // the cycle repeats while the pusher is not fully out
+
+        project.SetValue(project.FindTag("EXT_PUSH")!, true);
+        RunUntil("S5"); e.Scan(50);
+        Assert.Equal("magnet 0, feed 1", Outputs());
+        RunUntil("S6"); e.Scan(50);
+        Assert.Equal("magnet 1, feed 1", Outputs());
+        RunUntil("S7"); e.Scan(50);
+        Assert.Equal("magnet 1, feed 0", Outputs());
+        RunUntil("S5"); // reverse phase repeats while the pusher is not fully back
+
+        project.SetValue(project.FindTag("RETR_PUSH")!, true);
+        RunUntil("S7");
+        RunUntil("S1"); // back to the first phase
     }
 
     [Fact]

@@ -158,7 +158,7 @@ Timer cells store their preset in `pt` (ms), counter cells in `pv`.
    - `S1 = ((S0 & START_LATCH & RETR_CYL & RETR_PUSH) | (S4 & RETR_CYL & !EXT_PUSH) | (S7 & T5.Q & RETR_PUSH) | S1) & !S2 & START_LATCH`
    - `MAGNET = S1 | S2 | S6 | S7`, `FEED_CYLINDER = S2 | S3 | S5 | S6`
    - Run phase 1 for a few cycles, then set EXT_PUSH to get into phase 2, then back via RETR_PUSH.
-   - **TODO:** add the equations for `S0`, `S2` to `S7`, `START_LATCH` and the `T5` timer (input and PT) from the Experiment 3 report, plus the expected active step after each input change. This test cannot be written without them.
+   - The full ladder is the sample `6 Experiment 3 pusher.ladder.json`, built from the written procedure. Expected steps: S1 to S4 repeating; with EXT_PUSH on, S5 to S7 repeating; with RETR_PUSH on, back to S1. All delays 1.5 s.
 
 ## 12. Build order (see section 13 for file names, section 14 for sharing)
 1. Data model, JSON load/save, and the scan engine as a console test (no UI). Pass tests 1 to 5.
