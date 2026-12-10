@@ -184,6 +184,9 @@ public sealed class MainForm : Form
         _tags.AllowUserToAddRows = false;
         _tags.AllowUserToDeleteRows = false;
         _tags.RowHeadersVisible = false;
+        _tags.AllowUserToResizeRows = false;
+        _tags.AllowUserToResizeColumns = false;
+        _tags.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
         _tags.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
         _tags.BackgroundColor = SystemColors.Window;
         _tags.Columns.Add(new DataGridViewTextBoxColumn { Name = "name", HeaderText = "Tag", ReadOnly = true, FillWeight = 170 });
