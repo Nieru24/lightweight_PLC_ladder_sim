@@ -52,7 +52,9 @@ public static class BooleanExport
                             output.AppendLine($"RESET {cell.Tag} when {input?.Text ?? "0"}");
                             break;
                         case ElType.TON:
-                            output.AppendLine($"{cell.Tag}: TON(IN = {input?.Text ?? "0"}, PT = {cell.PtMs} ms)");
+                        case ElType.TOF:
+                        case ElType.TP:
+                            output.AppendLine($"{cell.Tag}: {cell.Type}(IN = {input?.Text ?? "0"}, PT = {cell.PtMs} ms)");
                             node[r, c + 1] = new Expr(cell.Tag + ".Q", false);
                             break;
                         case ElType.CTU:

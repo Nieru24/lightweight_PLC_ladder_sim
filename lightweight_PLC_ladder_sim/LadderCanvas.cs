@@ -4,7 +4,7 @@ using System.Drawing.Imaging;
 namespace LadderSim;
 
 /// <summary>Items in the element bar. Names other than Branch match <see cref="ElType"/>.</summary>
-public enum Tool { NO, NC, RisingEdge, FallingEdge, Coil, SetCoil, ResetCoil, TON, CTU, Branch, Wire }
+public enum Tool { NO, NC, RisingEdge, FallingEdge, Coil, SetCoil, ResetCoil, TON, TOF, TP, CTU, Branch, Wire }
 
 /// <summary>Draws all rungs and handles selection and drag and drop.</summary>
 public sealed class LadderCanvas : ScrollableControl
@@ -206,6 +206,8 @@ public sealed class LadderCanvas : ScrollableControl
                         DrawCoil(g, cell, rect, mid, left);
                         break;
                     case ElType.TON:
+                    case ElType.TOF:
+                    case ElType.TP:
                     case ElType.CTU:
                         DrawBlock(g, cell, rect, mid, left, right, r + 1 < Rung.Rows && Powered(r + 1, c));
                         break;
@@ -270,7 +272,7 @@ public sealed class LadderCanvas : ScrollableControl
         else
         {
             int et = _engine!.Timers.TryGetValue(cell.Tag, out var t) ? t.EtMs : 0;
-            g.DrawString("TON", _bold, Brushes.Black, new RectangleF(box.X, box.Y + 3, box.Width, 16), centre);
+            g.DrawString(cell.Type.ToString(), _bold, Brushes.Black, new RectangleF(box.X, box.Y + 3, box.Width, 16), centre);
             g.DrawString($"{et}/{cell.PtMs}", _font, Brushes.Black,
                 new RectangleF(box.X - 6, box.Y + 21, box.Width + 12, 16), centre);
         }

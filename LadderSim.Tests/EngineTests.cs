@@ -230,6 +230,36 @@ public class EngineTests
     }
 
     [Fact]
+    public void Tof_StaysOnForPresetAfterInputDrops()
+    {
+        var e = Make(Row(No("IN"), new Cell { Type = ElType.TOF, Tag = "T1", PtMs = 100 }, Coil("Y")));
+        e.Scan(50);
+        Assert.False(e.Read("Y"));
+        Set(e, "IN", true); e.Scan(50);
+        Assert.True(e.Read("Y"));
+        Set(e, "IN", false); e.Scan(50); // IN falls, timing starts
+        e.Scan(50);
+        Assert.True(e.Read("Y"));
+        e.Scan(50);
+        Assert.False(e.Read("Y"));
+    }
+
+    [Fact]
+    public void Tp_GivesFixedPulse_WhateverTheInputDoes()
+    {
+        var e = Make(Row(No("IN"), new Cell { Type = ElType.TP, Tag = "T1", PtMs = 100 }, Coil("Y")));
+        Set(e, "IN", true); e.Scan(50);
+        Assert.True(e.Read("Y"));
+        Set(e, "IN", false); e.Scan(50);
+        Assert.True(e.Read("Y"));
+        e.Scan(50);
+        Assert.False(e.Read("Y"));
+        Set(e, "IN", true); e.Scan(50);
+        for (int i = 0; i < 5; i++) e.Scan(50);
+        Assert.False(e.Read("Y")); // holding IN does not restart it
+    }
+
+    [Fact]
     public void Json_RoundTrips()
     {
         var project = Make(LatchRung(), CounterRung()).Project;

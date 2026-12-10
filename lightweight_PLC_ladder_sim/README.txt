@@ -30,6 +30,8 @@ DRAW YOUR OWN
   - Drop on the empty row below an element to make a parallel branch.
   - Branch tool: adds or removes a vertical link on a lower row.
   - Edge contacts pass power for one scan: P when the bit turns on, N when it turns off.
+  - Timers: TON waits before turning on. TOF waits before turning off.
+    TP gives one pulse of fixed length.
   - Set coil (S) switches a bit on and leaves it on. Reset coil (R) switches it off.
   - Double-click an element to set its tag, timer time or counter preset.
   - Drag to move. Ctrl+drag to copy.

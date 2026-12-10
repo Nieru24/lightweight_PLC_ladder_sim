@@ -98,6 +98,8 @@ public sealed class Engine
                         coils.Add((cell.Type, cell.Tag, input));
                         break;
                     case ElType.TON:
+                    case ElType.TOF:
+                    case ElType.TP:
                         output = UpdateTimer(cell, input, elapsedMs);
                         break;
                     case ElType.CTU:
@@ -140,13 +142,49 @@ public sealed class Engine
         if (!_timers.TryGetValue(cell.Tag, out var t))
             _timers[cell.Tag] = t = new TimerState { Name = cell.Tag };
 
-        if (!input)
-            t.EtMs = 0;
-        else if (t.LastIn) // time only counts once IN was already on at the previous scan
-            t.EtMs = (int)Math.Min((long)t.EtMs + elapsedMs, cell.PtMs);
+        int Advance() => (int)Math.Min((long)t.EtMs + elapsedMs, cell.PtMs);
+
+        switch (cell.Type)
+        {
+            case ElType.TON: // on-delay
+                if (!input)
+                    t.EtMs = 0;
+                else if (t.LastIn) // time only counts once IN was already on at the previous scan
+                    t.EtMs = Advance();
+                t.Q = input && t.EtMs >= cell.PtMs;
+                break;
+
+            case ElType.TOF: // off-delay: Q follows IN on, and stays on for PT after IN drops
+                if (input)
+                {
+                    t.EtMs = 0;
+                    t.Q = true;
+                }
+                else if (t.Q)
+                {
+                    if (!t.LastIn) t.EtMs = Advance();
+                    t.Q = t.EtMs < cell.PtMs;
+                }
+                break;
+
+            case ElType.TP: // pulse: a rising IN gives Q for exactly PT
+                if (t.Running)
+                {
+                    t.EtMs = Advance();
+                    t.Running = t.EtMs < cell.PtMs;
+                }
+                else if (input && !t.LastIn)
+                {
+                    t.EtMs = 0;
+                    t.Running = cell.PtMs > 0;
+                }
+                else if (!input)
+                    t.EtMs = 0;
+                t.Q = t.Running;
+                break;
+        }
 
         t.LastIn = input;
-        t.Q = input && t.EtMs >= cell.PtMs;
         return t.Q;
     }
 
@@ -201,6 +239,8 @@ public sealed class Engine
                     switch (cell.Type)
                     {
                         case ElType.TON:
+                        case ElType.TOF:
+                        case ElType.TP:
                             if (!noName) Add(instances, cell.Tag, n);
                             if (cell.PtMs <= 0) Error($"{where}: timer {cell.Tag} has no PT value.");
                             break;

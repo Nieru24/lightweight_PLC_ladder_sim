@@ -2,14 +2,14 @@ namespace LadderSim;
 
 // Plain data. No UI code here, so the engine can be tested on its own.
 
-public enum ElType { None, NO, NC, Coil, TON, CTU, Wire, SetCoil, ResetCoil, RisingEdge, FallingEdge }
+public enum ElType { None, NO, NC, Coil, TON, CTU, Wire, SetCoil, ResetCoil, RisingEdge, FallingEdge, TOF, TP }
 
 public static class ElTypes
 {
     public static bool IsContact(this ElType t) =>
         t is ElType.NO or ElType.NC or ElType.RisingEdge or ElType.FallingEdge;
     public static bool IsCoil(this ElType t) => t is ElType.Coil or ElType.SetCoil or ElType.ResetCoil;
-    public static bool IsTimer(this ElType t) => t is ElType.TON;
+    public static bool IsTimer(this ElType t) => t is ElType.TON or ElType.TOF or ElType.TP;
     public static bool IsCounter(this ElType t) => t is ElType.CTU;
     /// <summary>A timer or counter: it has an instance name and a preset.</summary>
     public static bool IsBlock(this ElType t) => t.IsTimer() || t.IsCounter();
@@ -98,6 +98,8 @@ public sealed class TimerState
     public int EtMs { get; set; }
     public bool Q { get; set; }
     public bool LastIn { get; set; }
+    /// <summary>TP only: a pulse is in progress.</summary>
+    public bool Running { get; set; }
 }
 
 public sealed class Counter
