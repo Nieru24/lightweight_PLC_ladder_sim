@@ -17,6 +17,8 @@ TRY A SAMPLE
      Speed 1/2, 1/4 or 1/10 plays everything in slow motion.
   3. Click an input in the tag table (Value column), or click its contact.
      Powered wires turn green.
+  4. A coil is off and you do not know why? Click it. Orange boxes show what
+     is blocking it, and the bottom bar says it in words.
   Every input is a toggle: click once for on, click again for off.
   The lamp display (top right) shows inputs, memory and outputs. Click an input
   there to switch it.

@@ -111,6 +111,11 @@ public sealed class LadderCanvas : ScrollableControl
 
     private Cell CellAt(Hit h) => _engine!.Project.Rungs[h.Rung].Grid[h.Row, h.Col];
 
+    /// <summary>Why the selected coil has no power, or null.</summary>
+    public string? SelectedExplanation =>
+        SelectedRung >= 0 && _selected is { } s
+            ? Explain.Coil(_engine!, _engine!.Project.Rungs[s.Rung], s.Row, s.Col) : null;
+
     // ----- Drawing -----
 
     protected override void OnPaint(PaintEventArgs e)
@@ -220,6 +225,18 @@ public sealed class LadderCanvas : ScrollableControl
                 if (cell.LinkUp && r > 0)
                     g.DrawLine(right, rect.Right, mid, rect.Right, mid - CellH);
             }
+
+        // With a coil selected, ring in orange whatever stops power reaching it.
+        if (!interactive || _selected is not { } s || s.Rung != index || !rung.Grid[s.Row, s.Col].Type.IsCoil())
+            return;
+        using var orange = new Pen(Color.DarkOrange, 3);
+        using var tint = new SolidBrush(Color.FromArgb(45, Color.DarkOrange));
+        foreach (var (r, c) in Explain.Blockers(_engine, rung, s.Row, s.Col))
+        {
+            var area = Rectangle.Inflate(CellRect(top, r, c), -4, -2);
+            g.FillRectangle(tint, area);
+            g.DrawRectangle(orange, area);
+        }
     }
 
     private void DrawContact(Graphics g, Cell cell, Rectangle rect, int mid, Pen left, Pen right)
@@ -324,6 +341,7 @@ public sealed class LadderCanvas : ScrollableControl
         _selected = hit;
         _mouseDownAt = e.Location;
         _mouseDownHit = hit;
+        ValuesChanged?.Invoke(); // the status bar explains the selected coil
         Invalidate();
         if (hit is null || !Running) return;
 

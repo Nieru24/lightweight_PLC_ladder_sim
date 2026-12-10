@@ -677,6 +677,7 @@ public sealed class MainForm : Form
 
         var steps = _engine.Project.Tags.Where(t => t.Value && Regex.IsMatch(t.Name, @"^S\d+$")).Select(t => t.Name);
         _status.Text = $"{(IsPaused ? "Paused" : IsRunning ? "Running" : "Stopped")}    Active steps: {string.Join(", ", steps)}";
+        if (_canvas.SelectedExplanation is { } why) _status.Text += $"    {why}";
         _canvas.Invalidate();
         _io.Invalidate();
         _cylinders.Invalidate();

@@ -124,4 +124,21 @@ public class SampleAndWindowTests
         form.TogglePause();
         Assert.True(form.IsPaused);
     }
+
+    [Fact]
+    public void Explain_PointsAtTheContactThatBlocksTheCoil()
+    {
+        var project = ProjectIO.Load(Samples().Single(f => f.Contains("Start-stop")));
+        var e = new Engine(project);
+        var rung = project.Rungs[0];
+        var (row, col) = Enumerable.Range(0, Rung.Cols).Select(c => (0, c))
+            .Single(p => rung.Grid[p.Item1, p.c].Type.IsCoil());
+        Assert.True(Explain.Coil(e, rung, row, col) is null); // nothing to say before the first scan
+
+        e.Scan(50);
+        var blockers = Explain.Blockers(e, rung, row, col);
+        Assert.True(blockers.Count > 0);
+        foreach (var (r, c) in blockers) Assert.True(e.PowerOf(rung)![r, c]);
+        Assert.True(Explain.Coil(e, rung, row, col)!.Contains("must be"));
+    }
 }
