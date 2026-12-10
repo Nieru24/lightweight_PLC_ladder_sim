@@ -14,6 +14,7 @@ internal sealed class CylinderDialog : Form
         (ValveType.SingleSolenoid, "Single solenoid, spring return"),
         (ValveType.DoubleSolenoid, "Double solenoid"),
         (ValveType.ClosedCentre, "5/3, centre closed"),
+        (ValveType.OnOffSolenoid, "Solenoid only (on/off, no sensors)"),
     };
 
     private CylinderDialog(IEnumerable<Cylinder> cylinders)
@@ -64,7 +65,7 @@ internal sealed class CylinderDialog : Form
         var help = new Label
         {
             Dock = DockStyle.Top, Height = 22,
-            Text = "Type the tag names your ladder uses. Retract output is ignored for a single solenoid.",
+            Text = "Type the tag names your ladder uses. \"Solenoid only\" needs just the name and extend output.",
         };
         Controls.Add(_grid);
         Controls.Add(help);
@@ -92,7 +93,14 @@ internal sealed class CylinderDialog : Form
         RetractedSensor = Text_(row, "retracted"),
         ExtendedSensor = Text_(row, "extended"),
         TravelMs = int.TryParse(Text_(row, "travel"), out int ms) && ms > 0 ? ms : 1000,
-    }).ToList();
+    }).Select(DropUnusedFields).ToList();
+
+    private static Cylinder DropUnusedFields(Cylinder c)
+    {
+        if (c.Valve == ValveType.OnOffSolenoid)
+            c.RetractOutput = c.RetractedSensor = c.ExtendedSensor = "";
+        return c;
+    }
 
     /// <summary>Returns true if the user pressed OK; the project's cylinders are then replaced.</summary>
     public static bool Edit(IWin32Window owner, Project project)

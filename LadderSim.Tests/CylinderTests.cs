@@ -73,6 +73,23 @@ public class CylinderTests
     }
 
     [Fact]
+    public void OnOffSolenoid_FollowsItsOutput_AndNeedsNoSensors()
+    {
+        var project = new Project();
+        var solenoid = new Cylinder { Name = "S", Valve = ValveType.OnOffSolenoid, ExtendOutput = "Y" };
+        project.Cylinders.Add(solenoid);
+        project.EnsureTags();
+        var e = new Engine(project);
+        Assert.Equal(1, project.Tags.Count);
+        Assert.Empty(Engine.Validate(project));
+
+        Set(e, "Y", true); e.Scan(10);
+        Assert.Equal(1.0, solenoid.Position);
+        Set(e, "Y", false); e.Scan(10);
+        Assert.Equal(0.0, solenoid.Position);
+    }
+
+    [Fact]
     public void SensorsCannotBeClicked_AndCylindersAreSaved()
     {
         var (e, _) = Make(ValveType.DoubleSolenoid);

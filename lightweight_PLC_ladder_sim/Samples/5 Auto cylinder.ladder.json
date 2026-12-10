@@ -9,7 +9,8 @@
   ],
   "cylinders": [
     { "name": "CYL", "valve": "SingleSolenoid", "extendOutput": "CYL_EXT",
-      "retractedSensor": "CYL_IN", "extendedSensor": "CYL_OUT", "travelMs": 1000 }
+      "retractedSensor": "CYL_IN", "extendedSensor": "CYL_OUT", "travelMs": 1000 },
+    { "name": "EJECTOR", "valve": "OnOffSolenoid", "extendOutput": "THREE_DONE" }
   ],
   "rungs": [
     { "comment": "Extend when retracted, until fully out",

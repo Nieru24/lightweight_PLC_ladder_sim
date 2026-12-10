@@ -47,6 +47,11 @@ public sealed class CylinderPanel : ScrollableControl
             var cylinder = _project.Cylinders[i];
             int y = i * RowH + 4;
             g.DrawString(cylinder.Name, Font, Brushes.Black, 4, y + 8);
+            if (cylinder.Valve == ValveType.OnOffSolenoid)
+            {
+                DrawSolenoid(g, y, cylinder.Position > 0);
+                continue;
+            }
 
             var barrel = new Rectangle(80, y + 4, 130, 22);
             int piston = barrel.X + 4 + (int)(cylinder.Position * (barrel.Width - 14));
@@ -59,6 +64,18 @@ public sealed class CylinderPanel : ScrollableControl
             Lamp(g, barrel.Right - 8, y + 28, cylinder.ExtendedSensor);
             g.DrawString($"{cylinder.Position * 100:0}%", Font, Brushes.DimGray, 350, y + 8);
         }
+    }
+
+    /// <summary>A coil body that fills in, with ON or OFF beside it.</summary>
+    private void DrawSolenoid(Graphics g, int y, bool on)
+    {
+        var body = new Rectangle(80, y + 4, 60, 22);
+        using var fill = new SolidBrush(on ? Color.FromArgb(220, 50, 40) : Color.Gainsboro);
+        g.FillRectangle(fill, body);
+        g.DrawRectangle(Pens.Black, body);
+        for (int x = body.X + 10; x < body.Right; x += 10) // windings
+            g.DrawLine(Pens.Black, x, body.Y, x - 5, body.Bottom);
+        g.DrawString(on ? "ON" : "OFF", Font, on ? Brushes.Black : Brushes.DimGray, body.Right + 10, y + 8);
     }
 
     private void Lamp(Graphics g, int x, int y, string sensor)

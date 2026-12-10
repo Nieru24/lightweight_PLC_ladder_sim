@@ -55,6 +55,7 @@ CYLINDERS
     Single solenoid: extends while its output is on, springs back when off.
     Double solenoid: a pulse on one output moves it; it stays until the other pulses.
     5/3 centre closed: moves only while one output is on, and stops mid-stroke.
+    Solenoid only: shows ON or OFF with its output. No sensors (use it for a magnet).
 
 REPORTS
   File > Export PNG saves a picture of all rungs.

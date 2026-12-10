@@ -2,7 +2,8 @@ namespace LadderSim;
 
 // A double-acting cylinder driven by a solenoid valve. No UI code.
 
-public enum ValveType { SingleSolenoid, DoubleSolenoid, ClosedCentre }
+/// <summary>OnOffSolenoid is not a cylinder: just a spring-return solenoid with no sensors.</summary>
+public enum ValveType { SingleSolenoid, DoubleSolenoid, ClosedCentre, OnOffSolenoid }
 
 public sealed class Cylinder
 {
@@ -20,7 +21,7 @@ public sealed class Cylinder
     // Where the valve spool sits: +1 extends, -1 retracts, 0 is closed (5/3 only).
     private int _spool = -1;
 
-    public bool HasTwoSolenoids => Valve != ValveType.SingleSolenoid;
+    public bool HasTwoSolenoids => Valve is ValveType.DoubleSolenoid or ValveType.ClosedCentre;
 
     public Cylinder Clone() => (Cylinder)MemberwiseClone();
 
@@ -35,6 +36,12 @@ public sealed class Cylinder
     {
         bool extend = project.FindTag(ExtendOutput)?.Value ?? false;
         bool retract = project.FindTag(RetractOutput)?.Value ?? false;
+
+        if (Valve == ValveType.OnOffSolenoid)
+        {
+            Position = extend ? 1 : 0;          // switches at once
+            return;
+        }
 
         if (Valve == ValveType.SingleSolenoid)
             _spool = extend ? 1 : -1;           // the spring pushes the spool back
