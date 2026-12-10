@@ -21,6 +21,8 @@ public sealed class LadderCanvas : ScrollableControl
     private object? _dragData;
     private Point _mouseDownAt;
     private Hit? _mouseDownHit;
+    private readonly ToolTip _tip = new();
+    private string _tipText = "";
     private int _headerDown = -1; // rung whose title line was pressed
     private int _insertAt = -1;   // where a dragged rung would land
 
@@ -133,6 +135,16 @@ public sealed class LadderCanvas : ScrollableControl
     }
 
     private Cell CellAt(Hit h) => _engine!.Project.Rungs[h.Rung].Grid[h.Row, h.Col];
+
+    /// <summary>The description of the tag in a cell, or empty.</summary>
+    private void ShowDescription(Point at)
+    {
+        string text = HeaderAt(at) < 0 && HitTest(at) is { } hit
+            ? _engine!.Project.FindTag(CellAt(hit).Tag)?.Description ?? "" : "";
+        if (text == _tipText) return; // setting it again would make it flicker
+        _tipText = text;
+        _tip.SetToolTip(this, text);
+    }
 
     /// <summary>Why the selected coil has no power, or null.</summary>
     public string? SelectedExplanation =>
@@ -397,6 +409,7 @@ public sealed class LadderCanvas : ScrollableControl
     {
         base.OnMouseMove(e);
         Cursor = !Running && HeaderAt(e.Location) >= 0 ? Cursors.SizeNS : Cursors.Default;
+        ShowDescription(e.Location);
         if (Running || e.Button != MouseButtons.Left || _mouseDownHit is not { } from) return;
         var drag = SystemInformation.DragSize;
         if (Math.Abs(e.X - _mouseDownAt.X) < drag.Width && Math.Abs(e.Y - _mouseDownAt.Y) < drag.Height) return;
@@ -578,7 +591,7 @@ public sealed class LadderCanvas : ScrollableControl
 
     protected override void Dispose(bool disposing)
     {
-        if (disposing) { _font.Dispose(); _bold.Dispose(); }
+        if (disposing) { _font.Dispose(); _bold.Dispose(); _tip.Dispose(); }
         base.Dispose(disposing);
     }
 }

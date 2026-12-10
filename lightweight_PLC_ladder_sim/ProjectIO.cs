@@ -30,6 +30,7 @@ public static class ProjectIO
         public TagType Type { get; set; } = TagType.Memory;
         public int Init { get; set; }
         public string? Opposite { get; set; }
+        public string? Description { get; set; }
     }
 
     private sealed class RungDto
@@ -78,6 +79,7 @@ public static class ProjectIO
             {
                 Name = t.Name, Type = t.Type, Init = t.Init,
                 Opposite = t.Opposite.Length == 0 ? null : t.Opposite,
+                Description = t.Description.Length == 0 ? null : t.Description,
             }).ToList(),
             Rungs = project.Rungs.Select(rung =>
             {
@@ -113,7 +115,10 @@ public static class ProjectIO
         foreach (var t in dto.Tags ?? new())
         {
             if (t is null || string.IsNullOrWhiteSpace(t.Name) || project.FindTag(t.Name) is not null) continue;
-            project.Tags.Add(new Tag { Name = t.Name, Type = t.Type, Init = t.Init, Value = t.Init != 0 });
+            project.Tags.Add(new Tag
+            {
+                Name = t.Name, Type = t.Type, Init = t.Init, Value = t.Init != 0, Description = t.Description ?? "",
+            });
         }
         // Pair opposites once every tag exists.
         foreach (var t in dto.Tags ?? new())

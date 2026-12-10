@@ -93,6 +93,8 @@ public sealed class Tag
     public bool Value { get; set; }
     /// <summary>Name of an input that can never be on at the same time as this one, or empty.</summary>
     public string Opposite { get; set; } = "";
+    /// <summary>What the tag stands for, such as "feeder extends". Optional.</summary>
+    public string Description { get; set; } = "";
 }
 
 public sealed class TimerState

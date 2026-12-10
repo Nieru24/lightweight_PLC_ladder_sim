@@ -45,7 +45,7 @@ public sealed class MainForm : Form
     {
         AutoScaleDimensions = new SizeF(96, 96);
         AutoScaleMode = AutoScaleMode.Dpi;
-        ClientSize = new Size(1260, 680);
+        ClientSize = new Size(1340, 680);
         Font = new Font("Segoe UI", 8.25f);
         StartPosition = FormStartPosition.CenterScreen;
 
@@ -63,7 +63,7 @@ public sealed class MainForm : Form
         centre.Controls.Add(_canvas);
         centre.Controls.Add(rungButtons);
 
-        var right = new Panel { Dock = DockStyle.Right, Width = 380 };
+        var right = new Panel { Dock = DockStyle.Right, Width = 500 };
         right.Controls.Add(_tags);
         right.Controls.Add(_cylinders);
         right.Controls.Add(_io);
@@ -209,6 +209,7 @@ public sealed class MainForm : Form
         _tags.Columns.Add(new DataGridViewButtonColumn { Name = "value", HeaderText = "Value", FillWeight = 60 });
         // Two sensors that can never both be on, such as extended and retracted.
         _tags.Columns.Add(new DataGridViewComboBoxColumn { Name = "opposite", HeaderText = "Opposite of", FillWeight = 140 });
+        _tags.Columns.Add(new DataGridViewTextBoxColumn { Name = "description", HeaderText = "Description", FillWeight = 190 });
 
         // Commit drop-down and checkbox changes straight away.
         _tags.CurrentCellDirtyStateChanged += (_, _) =>
@@ -220,7 +221,14 @@ public sealed class MainForm : Form
             if (e.RowIndex < 0 || _tags.Rows[e.RowIndex].Tag is not Tag tag) return;
             var cell = _tags.Rows[e.RowIndex].Cells[e.ColumnIndex];
             string column = _tags.Columns[e.ColumnIndex].Name;
-            if (column == "type" && cell.Value is string s && Enum.Parse<TagType>(s) != tag.Type)
+            if (column == "description")
+            {
+                string text = (cell.Value as string ?? "").Trim();
+                if (text == tag.Description) return;
+                tag.Description = text;
+                CommitTagChange();
+            }
+            else if (column == "type" && cell.Value is string s && Enum.Parse<TagType>(s) != tag.Type)
             {
                 tag.Type = Enum.Parse<TagType>(s);
                 if (tag.Type != TagType.Input) _engine.Project.SetOpposite(tag, null); // only inputs pair up
@@ -640,6 +648,7 @@ public sealed class MainForm : Form
         foreach (var tag in _engine.Project.Tags)
         {
             int i = _tags.Rows.Add(tag.Name, tag.Type.ToString(), tag.Init != 0, tag.Value ? "1" : "0");
+            _tags.Rows[i].Cells["description"].Value = tag.Description;
             _tags.Rows[i].Tag = tag;
 
             var opposite = (DataGridViewComboBoxCell)_tags.Rows[i].Cells["opposite"];

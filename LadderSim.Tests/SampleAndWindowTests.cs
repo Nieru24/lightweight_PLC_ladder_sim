@@ -172,4 +172,14 @@ public class SampleAndWindowTests
         canvas.SetZoom(1);
         Assert.Equal(1f, canvas.UserZoom);
     }
+
+    [Fact]
+    public void Description_SurvivesSaveAndLoad()
+    {
+        var project = new Project();
+        project.Rungs.Add(Rung.Blank());
+        project.Tags.Add(new Tag { Name = "S1", Description = "feeder extends" });
+        var loaded = ProjectIO.FromJson(ProjectIO.ToJson(project));
+        Assert.Equal("feeder extends", loaded.FindTag("S1")!.Description);
+    }
 }
